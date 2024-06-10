@@ -15,19 +15,25 @@ interface Props {
 }
 
 const UserNotification = ({ dataNotification }: Props) => {
-	const [isMounted, setIsMounted] = useState(false);
-	const [isPending, startTransition] = useTransition();
-	const { addToNavigationHistory } = usePrevious();
+  const [isMounted, setIsMounted] = useState(false);
+  const [isPending, startTransition] = useTransition()
 
 	const router = useRouter();
 	const path = usePathname();
 
-	const handleNavigation = (
-		e: MouseEvent<HTMLDivElement, globalThis.MouseEvent>,
-	) => {
-		e.stopPropagation();
+  const handleNavigation = (e: MouseEvent<HTMLDivElement, globalThis.MouseEvent>) => {
+    e.stopPropagation()
 
-		if (isPending) return;
+    if (isPending) return;
+
+    window.location.href = `/${dataNotification.sourceUser?.username}`
+
+    if (!dataNotification.isRead) {
+      startTransition(() => {
+        markAsReadNotification(dataNotification.id, path)
+      })
+    }
+  }
 
 		startTransition(() => {
 			if (!dataNotification.isRead) {

@@ -10,10 +10,18 @@ import { currentUser } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
 import { Fragment } from "react";
 
-interface Props {
-	searchParams: {
-		page: string;
-	};
+const Page = async () => {
+  const clerkUser = await currentUser()
+  if (!clerkUser) return null;
+
+  const user = await getUserAction(clerkUser.id)
+  if (!user) redirect('/');
+
+  const notifications = await getNotifications({
+    userId: user.id
+  });
+
+  return <ShowNotificationsData currentUsername={user.username} initialDataNotifications={notifications!} userId={user.id} />
 }
 
 const Page = async ({ searchParams }: Props) => {

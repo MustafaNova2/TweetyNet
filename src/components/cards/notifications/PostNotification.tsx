@@ -13,25 +13,31 @@ import { usePrevious } from "@/hooks/usePrevious";
 import TweetText from "@/components/sharing/TweetText";
 
 interface Props {
-	dataNotification: DataNotification;
-	currentUsername: string;
+  dataNotification: DataNotification;
+  currentUsername: string;
 }
 
 const PostNotification = ({ dataNotification, currentUsername }: Props) => {
-	const [isMounted, setIsMounted] = useState(false);
-	const [isPending, startTransition] = useTransition();
-	const { addToNavigationHistory } = usePrevious();
+  const [isMounted, setIsMounted] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
 	const router = useRouter();
 	const path = usePathname();
 	const menuFeed = useRef<HTMLDivElement | null>(null);
 
-	const handleNavigation = (
-		e: MouseEvent<HTMLDivElement, globalThis.MouseEvent>,
-	) => {
-		e.stopPropagation();
+  const handleNavigation = (e: MouseEvent<HTMLDivElement, globalThis.MouseEvent>) => {
+    e.stopPropagation()
 
-		if (isPending) return;
+    if (isPending) return;
+
+    window.location.href = `/${currentUsername}/status/${dataNotification.post?.id}`;
+
+    if (!dataNotification.isRead) {
+      startTransition(() => {
+        markAsReadNotification(dataNotification.id, path)
+      })
+    }
+  }
 
 		startTransition(() => {
 			if (!dataNotification.isRead) {
@@ -44,41 +50,22 @@ const PostNotification = ({ dataNotification, currentUsername }: Props) => {
 		});
 	};
 
-	const redirectToSourceId = (
-		e: MouseEvent<HTMLDivElement, globalThis.MouseEvent>,
-	) => {
-		e.stopPropagation();
+  const showActivityImage = (activityType: string) => {
+    const options: any = {
+      "Reply": <Image src="/assets/reply-notification-icon.png" alt="Reply Icon" width={20} height={20} />,
+      "Comment": <Image src="/assets/comment-notification-icon.png" alt="Comment Icon" width={20} height={20} />,
+      "Like": <Image src="/assets/heart-fill-icon.png" alt="Heart Fill Icon" width={20} height={20} />,
+    }
 
 		router.push(`/${dataNotification.sourceUser?.username}`);
 	};
 
-	const showActivityImage = (activityType: string) => {
-		const options: any = {
-			Reply: (
-				<Image
-					src="/assets/reply-notification-icon.svg"
-					alt="Reply Icon"
-					width={20}
-					height={20}
-				/>
-			),
-			Comment: (
-				<Image
-					src="/assets/comment-notification-icon.svg"
-					alt="Comment Icon"
-					width={20}
-					height={20}
-				/>
-			),
-			Like: (
-				<Image
-					src="/assets/heart-fill-icon.svg"
-					alt="Heart Fill Icon"
-					width={20}
-					height={20}
-				/>
-			),
-		};
+  const showActivityText = (activityType: string) => {
+    const options: any = {
+      "Reply": "replied your Comment",
+      "Comment": "commented on your Tweet",
+      "Like": "liked your Tweet",
+    }
 
 		return options[activityType];
 	};
