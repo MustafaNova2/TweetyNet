@@ -21,8 +21,8 @@ export const toggleFollowUser = ({
 	followed,
 	userId,
 	currentUserId,
-}: toggleFollowUserProps): void => {
-	if (isPending || userId === currentUserId) return;
+}: toggleFollowUserProps) => {
+	if (isPending || (userId === currentUserId)) return;
 
 	startTransition(() => {
 		toggleFollowUserAction({ userId, currentUserId, path });
