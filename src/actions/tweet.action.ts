@@ -411,6 +411,44 @@ export async function toggleLikeAction({
 	}
 }
 
+export async function getLikeTweetsByUserId(userId: string) {
+	try {
+		const likes = await prisma.like.findMany({
+			where: { userId },
+			include: {
+				thread: {
+					include: {
+						user: {
+							include: {
+								followers: true,
+								followings: true,
+							},
+						},
+						likes: true,
+						bookmarks: true,
+						replies: {
+							select: {
+								id: true,
+							},
+						},
+					},
+				},
+			},
+			orderBy: {
+				thread: {
+					createdAt: "desc",
+				},
+			},
+		});
+
+		const tweets = likes.map((like) => like.thread);
+
+		return tweets;
+	} catch (error) {
+		console.log("[ERROR_GET_LIKE_TWEETS]", error);
+	}
+}
+
 /**
  * Toggles a bookmark for a user on a specific thread.
  *

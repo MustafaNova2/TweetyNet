@@ -127,7 +127,7 @@ export const toggleLikeTweet = ({
 			path,
 		});
 
-		if (liked || currentUserId === userId) return;
+		if (liked || (currentUserId === userId)) return;
 
 		likePostNotificationAction({
 			userId,
@@ -150,5 +150,6 @@ export const renderText = (text: string): string => {
 	return textWithSingleLineBreaks;
 };
 
+// https://github.com/timdereaper1/caching-forms-in-react
 export const URL_REGEX =
 	/^(http:\/\/www\.|https:\/\/www\.|http:\/\/|https:\/\/)?[a-z0-9]+([\-\.]{1}[a-z0-9]+)*\.[a-z]{2,5}(:[0-9]{1,5})?(\/.*)?$/gm;
