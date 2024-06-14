@@ -74,6 +74,12 @@ export const toggleBookmarkTweet = ({
 			threadId,
 			path,
 		});
+
+		const message = bookmark
+			? "Removed from your Bookmarks"
+			: "Added to your Bookmarks";
+
+		toast(message, toastOptions);
 	});
 };
 
@@ -127,7 +133,7 @@ export const toggleLikeTweet = ({
 			path,
 		});
 
-		if (liked || (currentUserId === userId)) return;
+		if (liked || currentUserId === userId) return;
 
 		likePostNotificationAction({
 			userId,
