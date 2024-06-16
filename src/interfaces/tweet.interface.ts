@@ -63,11 +63,7 @@ export interface GetTweetsActionProps {
 	size?: number;
 	page?: number;
 	userId: string;
-	isFollowing?: boolean;
-	isBookmarks?: boolean;
-	isProfile?: boolean;
-	isReplies?: boolean;
-	isLikes?: boolean;
+	isFollowing: boolean;
 	parentId?: string;
 }
 

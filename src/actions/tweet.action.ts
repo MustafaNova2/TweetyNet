@@ -118,14 +118,235 @@ export async function getTweetsAction({
 	size = 30,
 	page = 0,
 	userId,
-	isFollowing = false,
-	isBookmarks = false,
-	isProfile = false,
-	isReplies = false,
-	isLikes = false,
+	isFollowing,
 	parentId = "",
-}: GetTweetsActionProps): Promise<GetTweetsActionType> {
+}: GetTweetsActionProps) {
 	try {
+		const skip = size * page;
+
+		if (Boolean(skip)) {
+			if (isFollowing) {
+				return await prisma.thread.findMany({
+					where: {
+						parentId: null,
+						user: {
+							followers: {
+								some: {
+									followingId: userId,
+								},
+							},
+						},
+					},
+					include: {
+						user: {
+							include: {
+								followers: true,
+								followings: true,
+							},
+						},
+						bookmarks: true,
+						likes: true,
+						replies: {
+							select: {
+								id: true,
+							},
+						},
+					},
+					orderBy: {
+						createdAt: "desc",
+					},
+					skip,
+					take: size,
+				});
+			}
+
+			if (parentId) {
+				return await prisma.thread.findMany({
+					where: {
+						parentId: {
+							equals: parentId,
+							not: null,
+						},
+					},
+					include: {
+						user: {
+							include: {
+								followers: true,
+								followings: true,
+							},
+						},
+						bookmarks: true,
+						likes: true,
+						replies: {
+							select: {
+								id: true,
+							},
+						},
+					},
+					orderBy: {
+						createdAt: "desc",
+					},
+					skip,
+					take: size,
+				});
+			}
+
+			return await prisma.thread.findMany({
+				where: {
+					parentId: null,
+				},
+				include: {
+					user: {
+						include: {
+							followers: true,
+							followings: true,
+						},
+					},
+					bookmarks: true,
+					likes: true,
+					replies: {
+						select: {
+							id: true,
+						},
+					},
+				},
+				orderBy: {
+					createdAt: "desc",
+				},
+				skip,
+				take: size,
+			});
+		}
+
+		if (isFollowing) {
+			return await prisma.thread.findMany({
+				where: {
+					parentId: null,
+					user: {
+						followers: {
+							some: {
+								followingId: userId,
+							},
+						},
+					},
+				},
+				include: {
+					user: {
+						include: {
+							followers: true,
+							followings: true,
+						},
+					},
+					bookmarks: true,
+					likes: true,
+					replies: {
+						select: {
+							id: true,
+						},
+					},
+				},
+				orderBy: {
+					createdAt: "desc",
+				},
+				take: size,
+			});
+		}
+
+		if (parentId) {
+			return await prisma.thread.findMany({
+				where: {
+					parentId: {
+						equals: parentId,
+						not: null,
+					},
+				},
+				include: {
+					user: {
+						include: {
+							followers: true,
+							followings: true,
+						},
+					},
+					bookmarks: true,
+					likes: true,
+					replies: {
+						select: {
+							id: true,
+						},
+					},
+				},
+				orderBy: {
+					createdAt: "desc",
+				},
+				take: size,
+			});
+		}
+
+		return await prisma.thread.findMany({
+			where: {
+				parentId: null,
+			},
+			include: {
+				user: {
+					include: {
+						followers: true,
+						followings: true,
+					},
+				},
+				bookmarks: true,
+				likes: true,
+				replies: {
+					select: {
+						id: true,
+					},
+				},
+			},
+			orderBy: {
+				createdAt: "desc",
+			},
+			take: size,
+		});
+	} catch (error) {
+		console.log("[GET_TWEETS_ACTION]", error);
+	}
+}
+
+export async function getTweetsByUserIdAction(
+	userId: string,
+	isReplies?: boolean
+) {
+	try {
+		if (isReplies) {
+			const replies = await prisma.thread.findMany({
+				where: {
+					userId,
+					parentId: {
+						not: null,
+					},
+				},
+				include: {
+					user: {
+						include: {
+							followers: true,
+							followings: true,
+						},
+					},
+					likes: true,
+					bookmarks: true,
+					replies: {
+						select: {
+							id: true,
+						},
+					},
+				},
+				orderBy: {
+					createdAt: "desc",
+				},
+			});
+
+			return replies;
+		}
+
 		if (!userId) throw new Error("userId required");
 
 		const skip = size * page;
