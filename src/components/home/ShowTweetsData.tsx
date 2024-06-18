@@ -8,16 +8,16 @@ import { getTweetsAction } from '@/actions/tweet.action';
 import Tweets from '../cards/tweets/Tweets';
 
 interface Props {
-  initialRepliesData: MultipleTweetWithConnection[] | null;
+  initialDataTweets: MultipleTweetWithConnection[] | null;
   userId: string;
   isFollowing: boolean;
-  parentId: string;
+  parentId?: string;
 }
 
-const ShowRepliesData = ({ initialRepliesData, userId, isFollowing, parentId }: Props) => {
-  const [dataTweets, setDataTweets] = useState(initialRepliesData);
+const ShowTweetsData = ({ initialDataTweets, userId, isFollowing, parentId }: Props) => {
+  const [dataTweets, setDataTweets] = useState(initialDataTweets);
 
-  const [isRepliesDataMaxed, setIsRepliesDataMaxed] = useState(false);
+  const [isTweetsDataMaxed, setIsTweetsDataMaxed] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [sectionLoadingRef, inView] = useInView();
 
@@ -30,7 +30,7 @@ const ShowRepliesData = ({ initialRepliesData, userId, isFollowing, parentId }: 
     })
 
     if (!newDataTweets?.length) {
-      setIsRepliesDataMaxed(true)
+      setIsTweetsDataMaxed(true)
       return;
     }
 
@@ -42,10 +42,10 @@ const ShowRepliesData = ({ initialRepliesData, userId, isFollowing, parentId }: 
   }
 
   useEffect(() => {
-    setDataTweets(initialRepliesData);
-    setIsRepliesDataMaxed(false);
+    setDataTweets(initialDataTweets);
+    setIsTweetsDataMaxed(false);
     setCurrentPage(1);
-  }, [initialRepliesData])
+  }, [initialDataTweets])
 
   useEffect(() => {
     if (inView) {
@@ -63,7 +63,7 @@ const ShowRepliesData = ({ initialRepliesData, userId, isFollowing, parentId }: 
         />
       ))}
 
-      {!isRepliesDataMaxed && (
+      {!isTweetsDataMaxed && (
         <section
           ref={sectionLoadingRef}
         >
@@ -74,4 +74,4 @@ const ShowRepliesData = ({ initialRepliesData, userId, isFollowing, parentId }: 
   )
 }
 
-export default ShowRepliesData
+export default ShowTweetsData
