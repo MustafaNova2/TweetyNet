@@ -43,23 +43,15 @@ const Menu = ({
 	const [isPendingTweet, startTransitionTweet] = useTransition();
 	const [isPendingFollowUser, startTransitionFollowUser] = useTransition();
 
-	const deleteTweetHandler = (
-		e: MouseEvent<HTMLButtonElement, globalThis.MouseEvent>,
-	) => {
-		e.stopPropagation();
-		deleteTweet({
-			isPending: isPendingTweet,
-			startTransition: startTransitionTweet,
-			toast,
-			path,
-			id: tweetId,
-		});
-	};
-
-	const redirectToDetailPost = () => {
-		addToNavigationHistory(getCurrentPath());
-		router.push(`/${username}/status/${tweetId}`);
-	};
+  const deleteTweetHandler = () => {
+    deleteTweet({
+      isPending: isPendingTweet,
+      startTransition: startTransitionTweet,
+      toast,
+      path,
+      id: tweetId
+    })
+  }
 
 	return (
 		<>
