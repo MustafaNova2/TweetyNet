@@ -35,7 +35,47 @@ const Share = ({
 	path,
 	isDetailTweet,
 }: Props) => {
-	const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useTransition()
+  
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className="!outline-none p-2 text-gray-200 transition hover:text-blue"
+      >
+        <ShareIcon size="20px" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="bottom" align="end">
+        <DropdownMenuItem
+          className="text-blue"
+          onClick={() => copyLinkTweet({
+            toast,
+            username,
+            tweetId
+          })}
+        >
+          <LinkIcon size="20" />
+          Copy Link
+        </DropdownMenuItem>
+        {!isDetailTweet && (
+          <DropdownMenuItem
+            onClick={() => toggleBookmarkTweet({
+              isPending,
+              startTransition,
+              toast,
+              path,
+              bookmark,
+              userId,
+              threadId: tweetId,
+            })}
+          >
+            {bookmark ? <BookmarkMinus size="20" /> : <BookmarkPlus size="20" />}
+            {bookmark ? "Delete From Bookmarks" : "Bookmark"}
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
 
 	return (
 		<DropdownMenu>
