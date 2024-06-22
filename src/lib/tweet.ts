@@ -74,12 +74,6 @@ export const toggleBookmarkTweet = ({
 			threadId,
 			path,
 		});
-
-		const message = bookmark
-			? "Removed from your Bookmarks"
-			: "Added to your Bookmarks";
-
-		toast(message, toastOptions);
 	});
 };
 
