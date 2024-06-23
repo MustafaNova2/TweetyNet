@@ -110,35 +110,48 @@ export async function getUsersAction({
 		} as any;
 
 		if (isOnSearch) {
-			whereFilter = {
-				id: { not: userId },
-				OR: [
-					{
-						username: { contains: searchQuery },
+			if (!searchQuery) return [];
+
+			return await prisma.user.findMany({
+				where: {
+					id: {
+						not: userId,
 					},
-					{
-						name: { contains: searchQuery },
-					},
-				],
-			};
+					OR: [
+						{
+							username: {
+								contains: searchQuery,
+							},
+						},
+						{
+							name: {
+								contains: searchQuery,
+							},
+						},
+					],
+				},
+				take: size,
+			});
 		}
 
 		const skip = size * page;
-		const data = await prisma.user.findMany({
-			where: whereFilter,
-			skip,
+
+		return await prisma.user.findMany({
+			where: {
+				NOT: {
+					followers: {
+						some: {
+							followingId: userId
+						},
+					},
+				},
+				id: {
+					not: userId,
+				},
+			},
+			skip: skip ?? 0,
 			take: size,
 		});
-
-		const remainingData = await prisma.user.count({
-			where: whereFilter,
-		});
-		const hasNext = Boolean(remainingData - skip - data.length);
-
-		return {
-			data,
-			hasNext,
-		};
 	} catch (error) {
 		console.log("[ERROR_GET_USERS_ACTION]", error);
 	}
@@ -252,33 +265,18 @@ export const toggleFollowUserAction = async ({
 	path,
 }: ToggleFollowUserActionProps): Promise<ToggleFollowUserActionType> => {
 	try {
-		if (userId && !currentUserId) {
-			const existingUser = await prisma.follower.findFirst({
-				where: {
-					followerId: userId
-				}
-			})
-	
-			if (!existingUser) return;
-
-			return await prisma.follower.delete({
-				where: {
-					id: existingUser.id,
-				},
-			});
-		}
-
-		if (!userId) throw new Error("userId required");
-		if (!currentUserId) throw new Error("currentUserId");
-
 		const existingUser = await prisma.follower.findFirst({
 			where: {
 				followerId: userId,
-				followingId: currentUserId
-			}
-		})
+				followingId: currentUserId,
+			},
+		});
 
-		if (existingUser) return;
+		if (existingUser) {
+			return await prisma.follower.delete({
+				where: { id: existingUser.id },
+			});
+		}
 
 		return await prisma.follower.create({
 			data: {

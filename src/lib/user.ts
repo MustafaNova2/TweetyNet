@@ -22,7 +22,7 @@ export const toggleFollowUser = ({
 	userId,
 	currentUserId,
 }: toggleFollowUserProps) => {
-	if (isPending || (userId === currentUserId)) return;
+	if (isPending || userId === currentUserId) return;
 
 	startTransition(() => {
 		toggleFollowUserAction({ userId, currentUserId, path });
@@ -32,11 +32,11 @@ export const toggleFollowUser = ({
 			parentIdUser: currentUserId,
 			path,
 		});
-	});
+	})
 
 	const message = followed
 		? `You unfollowed ${username}`
-		: `You followed ${username}`;
+		: `You followed ${username}`
 
 	toast(message, toastOptions);
 };
