@@ -26,12 +26,12 @@ import EditProfileModal from "../modals/EditProfileModal";
 import Link from "next/link";
 
 interface Props {
-	isMyProfile: boolean;
-	user: UserWithFollowers;
-	currentUser: {
-		id: string;
-		username: string;
-	};
+  isMyProfile: boolean;
+  user: UserWithFollowers;
+  currentUser: {
+    id: string;
+    username: string;
+  }
 }
 
 const UserProfile = ({ user, isMyProfile, currentUser }: Props) => {
@@ -39,9 +39,9 @@ const UserProfile = ({ user, isMyProfile, currentUser }: Props) => {
 	const [isOpen, setIsOpen] = useState(false);
 	const path = usePathname();
 
-	const followed = user.followers.find(({ followingId, followerId }) => {
-		return followingId === currentUser.id && followerId === user.id;
-	});
+  const followed = user.followers.find(({ followingId, followerId }) => {
+    return followingId === currentUser.id && followerId === user.id
+  })
 
 	const isFollowed = () => {
 		if (isPending) return "...";

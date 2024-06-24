@@ -22,25 +22,14 @@ interface UsersProps {
 	setIsFocused?: Dispatch<SetStateAction<boolean>>;
 }
 
-const Users = ({
-	username,
-	name,
-	imageUrl,
-	userId,
-	currentUser,
-	isOnSearch,
-	setIsFocused,
-}: UsersProps) => {
-	const path = usePathname();
-	const router = useRouter();
-	const { addToNavigationHistory } = usePrevious();
-	const [isPending, startTransition] = useTransition();
+const Users = ({ username, name, imageUrl, userId, currentUser, isOnSearch, setIsFocused }: UsersProps) => {
+    const path = usePathname();
+    const router = useRouter();
+    const [isPending, startTransition] = useTransition()
 
-	const followed = currentUser.followings.find(
-		({ followingId, followerId }) => {
-			return followingId === currentUser.id && followerId === userId;
-		},
-	);
+    const followed = currentUser.followings.find(({ followingId, followerId }) => {
+        return followingId === currentUser.id && followerId === userId
+    })
 
 	const isFollowed = () => {
 		if (isPending) return "...";
