@@ -55,10 +55,10 @@ const CreateTweetForm = ({
 	const path = usePathname();
 	const router = useRouter();
 
-	const [isLoading, setIsLoading] = useState(false);
-	const [file, setFile] = useState<File>();
-	const [previewImage, setPreviewImage] = useState("");
-	const textarea = useRef<HTMLTextAreaElement | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const [file, setFile] = useState<File>();
+    const [previewImage, setPreviewImage] = useState("");
+    const textarea = useRef<HTMLTextAreaElement | null>(null);
 
 	const form = useForm<z.infer<typeof tweetSchema>>({
 		resolver: zodResolver(tweetSchema),
@@ -85,9 +85,17 @@ const CreateTweetForm = ({
 		setPreviewImage(previewPhoto);
 	};
 
-	async function onSubmit(values: z.infer<typeof tweetSchema>): Promise<void> {
-		try {
-			setIsLoading(true);
+    /**
+     * @onSubmit
+     */
+    async function onSubmit(values: z.infer<typeof tweetSchema>) {
+        try {
+            setIsLoading(true);
+
+            if (previewImage) {
+                const imageUrl = await uploadFile(file!);
+                values.imageUrl = imageUrl
+            }
 
 			if (previewImage) {
 				const imageUrl = await uploadFile(file!);
@@ -111,30 +119,27 @@ const CreateTweetForm = ({
 				await notificationType(dataNotification);
 			}
 
-			const redirectTo =
-				isMobile && isReply
-					? `/${dataTweet?.user?.username}/status/${dataTweet?.id}`
-					: "/home";
+            if (isMobile && isReply) {
+                window.location.href = `/${dataTweet?.user?.username}/status/${dataTweet?.id}`;
+            } else if (isMobile) {
+                window.location.href = "/home";
+            }
+        } catch (error: any) {
+            console.log("[ERROR_CREATE_TWEET_FORM]", error.message)
+        } finally {
+            setIsLoading(false);
+        }
+    }
 
-			if (isMobile) router.push(redirectTo);
-		} catch (error) {
-			console.info("[ERROR_CREATE_TWEET_FORM]", error);
-		} finally {
-			setIsLoading(false);
-
-			// RESET
-			setDataTweet(null);
-			onCloseModal();
-			form.reset();
-			setPreviewImage("");
-		}
-	}
-
-	useEffect(() => {
-		const { current } = textarea;
-		if (!current) return;
-		current.addEventListener("input", autoResize);
-		autoResize();
+    /**
+     * @AutoResize
+     * works on textarea
+     */
+    useEffect(() => {
+        const { current } = textarea
+        if (!current) return;
+        current.addEventListener('input', autoResize);
+        autoResize()
 
 		return () => {
 			current.removeEventListener("input", autoResize);
