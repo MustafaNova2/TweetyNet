@@ -3,20 +3,20 @@
 import DeleteModal from "@/components/modals/DeleteModal";
 import { Button } from "@/components/ui/button";
 import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { usePrevious } from "@/hooks/usePrevious";
-import { deleteTweet } from "@/lib/tweet";
-import { toggleFollowUser } from "@/lib/user";
-import { cn, getCurrentPath } from "@/lib/utils";
-import { Follower } from "@prisma/client";
-import { ChevronsRight, MoreHorizontal, Trash, UserPlus2, UserX2 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { MouseEvent, useState, useTransition } from "react";
-import toast from "react-hot-toast";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { deleteTweet } from "@/lib/tweet"
+import { toggleFollowUser } from "@/lib/user"
+import { cn } from "@/lib/utils"
+import { Follower } from "@prisma/client"
+import { MoreHorizontal } from "lucide-react"
+import Image from "next/image"
+import { useRouter } from "next/navigation"
+import { useState, useTransition } from "react"
+import toast from "react-hot-toast"
 
 interface Props {
 	username: string;
@@ -53,70 +53,84 @@ const Menu = ({
     })
   }
 
-	return (
-		<>
-			<DropdownMenu>
-				<DropdownMenuTrigger className="!outline-none text-gray-200 bg-transparent hover:bg-blue/20 hover:text-blue transition p-2 rounded-full">
-					<MoreHorizontal className="w-5 h-5" />
-				</DropdownMenuTrigger>
-				<DropdownMenuContent side="bottom" align="end">
-					<DropdownMenuItem
-						onClick={(e) => {
-							e.stopPropagation();
-							redirectToDetailPost();
-						}}
-					>
-						<ChevronsRight className="w-4 h-4" />
-						Go To Post
-					</DropdownMenuItem>
-					{isOwnTweet ? (
-						<DropdownMenuItem
-							onClick={(e) => {
-								e.stopPropagation();
-								setIsDialogOpen(true);
-							}}
-							className={cn(
-								"text-[#f4212e]",
-								isPendingTweet && "opacity-50 cursor-not-allowed",
-							)}
-							disabled={isPendingTweet}
-						>
-							<Trash className="w-4 h-4" />
-							Delete
-						</DropdownMenuItem>
-					) : (
-						<DropdownMenuItem
-							onClick={(e) => {
-								e.stopPropagation();
-								toggleFollowUser({
-									isPending: isPendingFollowUser,
-									startTransition: startTransitionFollowUser,
-									toast,
-									path,
-									username,
-									followed,
-									userId,
-									currentUserId,
-								});
-							}}
-							disabled={isPendingFollowUser}
-							className={cn(
-								isPendingFollowUser && "opacity-50 cursor-not-allowed",
-							)}
-						>
-							{followed
-								? <UserX2 className="w-4 h-4" />
-								: <UserPlus2 className="w-4 h-4" />}
-							<p className="flex items-center gap-x-2">
-								{followed ? "Unfollow" : "Follow"}
-								<span className="max-w-[80px] overflow-hidden whitespace-nowrap text-ellipsis">
-									@{username}
-								</span>
-							</p>
-						</DropdownMenuItem>
-					)}
-				</DropdownMenuContent>
-			</DropdownMenu>
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          className="!outline-none text-white bg-transparent hover:bg-blue/20 hover:text-blue transition p-2 rounded-full"
+        >
+          <MoreHorizontal />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent side="bottom" align="end">
+          <DropdownMenuItem
+            onClick={() => router.push(`/${username}/status/${tweetId}`)}
+          >
+            <Image
+              src="/assets/right-arrow.png"
+              alt="Right Arrow Icon"
+              width={30}
+              height={30}
+              className="object-contain"
+            />
+            Go To Post
+          </DropdownMenuItem>
+          {isOwnTweet ? (
+            <DropdownMenuItem
+              onClick={() => setIsDialogOpen(true)}
+              className={cn("text-[#f4212e]", isPendingTweet && "opacity-50 cursor-not-allowed")}
+              disabled={isPendingTweet}
+            >
+              <Image
+                src="/assets/delete.png"
+                alt="Delete"
+                width={30}
+                height={30}
+                className="object-contain"
+              />
+              Delete
+            </DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem
+              onClick={() => toggleFollowUser({
+                isPending: isPendingFollowUser,
+                startTransition: startTransitionFollowUser,
+                toast,
+                path,
+                username,
+                followed,
+                userId,
+                currentUserId,
+              })}
+              disabled={isPendingFollowUser}
+              className={cn(isPendingFollowUser && "opacity-50 cursor-not-allowed")}
+            >
+              {followed ? (
+                <Image
+                  src="/assets/unfollow.png"
+                  alt="Unfollow"
+                  width={30}
+                  height={30}
+                  className="object-contain"
+                />
+              ) : (
+                <Image
+                  src="/assets/follow.png"
+                  alt="Follow"
+                  width={30}
+                  height={30}
+                  className="object-contain"
+                />
+              )}
+              <p className="flex items-center gap-x-2">
+                {followed ? "Unfollow" : "Follow"}
+                <span className="max-w-[80px] overflow-hidden whitespace-nowrap text-ellipsis">
+                  @{username}
+                </span>
+              </p>
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
 
 			<DeleteModal
 				title="Delete post?"
