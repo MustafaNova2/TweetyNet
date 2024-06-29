@@ -12,19 +12,21 @@ import { useState, useTransition } from "react";
 import DeleteModal from "../modals/DeleteModal";
 import toast from "react-hot-toast";
 import { toastOptions } from "@/lib/utils";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { markAllNotificationsAsReadAction } from "@/actions/notification.action";
-import ButtonBack from "../sharing/ButtonBack";
+import { usePrevious } from "@/hooks/usePrevious";
 
 interface Props {
 	totalUnreadNotifications: number;
 	userId: string;
 }
 
-const Topbar = ({ totalUnreadNotifications, userId }: Props) => {
-	const path = usePathname();
-	const [isPending, startTransition] = useTransition();
-	const [isDialogOpen, setIsDialogOpen] = useState(false);
+const Topbar = ({ isNotificationEmpty, userId }: Props) => {
+  const path = usePathname();
+  const router = useRouter();
+  const { navigationHistory, goBack } = usePrevious();
+  const [isPending, startTransition] = useTransition();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
 	const markAllNotificationsAsRead = () => {
 		startTransition(() => {
@@ -38,32 +40,47 @@ const Topbar = ({ totalUnreadNotifications, userId }: Props) => {
 		});
 	};
 
-	return (
-		<>
-			<nav className="sticky top-0 z-10 backdrop-blur bg-black/80">
-				<div className="px-3 py-4 flex items-center justify-between">
-					<div className="flex flex-row items-center gap-x-2">
-						<ButtonBack />
-						<h2 className="font-bold tracking-wide text-xl">Notifications</h2>
-					</div>
-					{Boolean(totalUnreadNotifications) && (
-						<DropdownMenu>
-							<DropdownMenuTrigger className="!outline-none rounded-full hover:bg-gray-300/30 p-2">
-								<MoreHorizontal size={30} />
-							</DropdownMenuTrigger>
-							<DropdownMenuContent side="bottom" align="end">
-								<DropdownMenuItem
-									className="text-red-600"
-									onClick={() => setIsDialogOpen((prev) => !prev)}
-								>
-									<BookX size={16} />
-									Mark All Notifications as Read?
-								</DropdownMenuItem>
-							</DropdownMenuContent>
-						</DropdownMenu>
-					)}
-				</div>
-			</nav>
+  const redirectToPreviousPage = () => {
+    const len = navigationHistory.length - 1;
+    router.push(navigationHistory[len]);
+    goBack();
+  }
+
+  return (
+    <>
+      <nav className="sticky top-0 z-10 backdrop-blur bg-black/80">
+        <div className="px-3 py-4 flex items-center justify-between">
+          <div className="flex flex-row items-center gap-x-2">
+            <Button
+              className="rounded-full hover:bg-gray-300/50 transition"
+              variant="icon"
+              size="icon"
+              onClick={redirectToPreviousPage}
+            >
+              <ArrowLeft size="16" />
+            </Button>
+            <h2 className="font-bold tracking-wide text-xl">
+              Notifications
+            </h2>
+          </div>
+          {!isNotificationEmpty &&
+            <DropdownMenu>
+              <DropdownMenuTrigger className="!outline-none rounded-full hover:bg-gray-300/30 p-2">
+                <MoreHorizontal size={30} />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="bottom" align="end">
+                <DropdownMenuItem
+                  className="text-red-600"
+                  onClick={() => setIsDialogOpen(prev => !prev)}
+                >
+                  <BookX size={16} />
+                  Mark All Notifications as Read?
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          }
+        </div>
+      </nav>
 
 			<DeleteModal
 				title="Mark All Notifications as Read?"

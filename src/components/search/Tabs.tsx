@@ -1,19 +1,19 @@
 "use client";
 
-import { usePrevious } from "@/hooks/usePrevious";
-import { cn, getCurrentPath } from "@/lib/utils";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePrevious } from '@/hooks/usePrevious';
+import { cn } from '@/lib/utils'
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 
 interface TabProps {
 	title: string;
 }
 
 const Tab = ({ title }: TabProps) => {
-	const { addToNavigationHistory } = usePrevious();
-	const searchParams = useSearchParams();
-	const queryQ = searchParams?.get("q");
-	const queryF = searchParams?.get("f");
+  const { addToNavigationHistory } = usePrevious()
+  const searchParams = useSearchParams()
+  const queryQ = searchParams?.get("q");
+  const queryF = searchParams?.get("f");
 
 	const currentPathIsTop = title === "Top" && !queryF;
 	const isSamePath = title.toLowerCase() === queryF?.toLowerCase();
@@ -26,25 +26,18 @@ const Tab = ({ title }: TabProps) => {
 		},
 	};
 
-	return (
-		<Link
-			href={optionLink}
-			onClick={() => addToNavigationHistory(getCurrentPath())}
-			className="flex-1 flex justify-center cursor-pointer hover:bg-gray-300 transition"
-		>
-			<p
-				className={cn(
-					"py-3.5",
-					currentPathIsTop || isSamePath
-						? "border-b-[3px] border-b-blue font-bold text-white"
-						: "text-gray-200 font-normal",
-				)}
-			>
-				{title}
-			</p>
-		</Link>
-	);
-};
+  return (
+    <Link
+      href={optionLink}
+      onClick={() => addToNavigationHistory(window.location.href)}
+      className="flex-1 flex justify-center cursor-pointer hover:bg-gray-300 transition"
+    >
+      <p className={cn("py-3.5", currentPathIsTop || isSamePath ? "border-b-[3px] border-b-blue font-bold text-white" : "text-gray-200 font-normal")}>
+        {title}
+      </p>
+    </Link>
+  )
+}
 
 const Tabs = () => {
 	return (
