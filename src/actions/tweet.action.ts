@@ -46,7 +46,7 @@ export const createTweetAction = async ({
 				userId,
 				imageUrl,
 				text,
-				parentId,
+				parentId
 			},
 		});
 	} catch (error) {
