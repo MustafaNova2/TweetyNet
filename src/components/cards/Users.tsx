@@ -61,7 +61,7 @@ const Users = ({ username, name, imageUrl, userId, currentUser, isOnSearch, setI
                 <div className="flex items-start flex-col -space-y-1">
                     <Link
                         href={`/${username}`}
-                        onClick={() => addToNavigationHistory(window.location.href)}
+                        onClick={() => addToNavigationHistory(getCurrentPath())}
                         className={cn("font-normal text-white whitespace-nowrap hover:underline")}
                     >
                         {name}

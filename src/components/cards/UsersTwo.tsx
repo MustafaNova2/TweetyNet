@@ -52,7 +52,7 @@ const UsersTwo = ({ username, name, imageUrl, userId, bio, currentUser }: UsersP
             <div className="flex items-start flex-col -space-y-1">
               <Link
                 href={`/${username}`}
-                onClick={() => addToNavigationHistory(`/${username}`)}
+                onClick={() => addToNavigationHistory(getCurrentPath())}
                 className={cn("font-bold text-white whitespace-nowrap hover:underline")}
               >
                 {name}
