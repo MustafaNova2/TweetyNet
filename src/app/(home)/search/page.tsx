@@ -20,16 +20,16 @@ interface Props {
 }
 
 export const generateMetadata = async ({ searchParams }: Props) => {
-	const { q: queryQ } = searchParams;
+  const { q: queryQ } = searchParams;
 
-	return {
-		title: `${queryQ} - Search`,
-		openGraph: {
-			title: `${queryQ} - Search`,
-			siteName: "X (formerly Twitter)",
-		},
-	};
-};
+  return {
+    title: `${queryQ} - Search`,
+    openGraph: {
+      title: `${queryQ} - Search`,
+      siteName: "X (formerly Twitter)"
+    }
+  }
+}
 
 const Page = async ({ searchParams }: Props) => {
 	const { q: queryQ, f: queryF, page: qPage } = searchParams;
