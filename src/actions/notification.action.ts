@@ -33,14 +33,14 @@ export const followUserNotificationAction = async ({
 	parentIdUser,
 	sourceId,
 	path,
-}: FollowUserNotificationActionProps): Promise<FollowUserNotificationActionType> => {
+}: FollowUserNotificationActionProps) => {
 	try {
 		if (!userId) throw new Error("userId required");
 		if (!parentIdUser) throw new Error("parentIdUser required");
 		if (!sourceId) throw new Error("sourceId required");
 		if (!path) throw new Error("path required");
 
-		return await prisma.notification.create({
+		await prisma.notification.create({
 			data: {
 				userId,
 				parentIdUser,
@@ -71,14 +71,14 @@ export const likePostNotificationAction = async ({
 	sourceId,
 	parentIdPost,
 	path,
-}: LikePostNotificationActionProps): Promise<LikePostNotificationActionType> => {
+}: LikePostNotificationActionProps) => {
 	try {
 		if (!userId) throw new Error("userId required");
 		if (!sourceId) throw new Error("sourceId required");
 		if (!parentIdPost) throw new Error("parentIdPost required");
 		if (!path) throw new Error("path required");
 
-		return await prisma.notification.create({
+		await prisma.notification.create({
 			data: {
 				userId,
 				sourceId,
@@ -109,14 +109,14 @@ export const commentPostNotificationAction = async ({
 	sourceId,
 	parentIdPost,
 	path,
-}: CommentPostNotificationActionProps): Promise<CommentPostNotificationActionType> => {
+}: CommentPostNotificationActionProps) => {
 	try {
 		if (!userId) throw new Error("userId required");
 		if (!sourceId) throw new Error("sourceId required");
 		if (!parentIdPost) throw new Error("parentIdPost required");
 		if (!path) throw new Error("path required");
 
-		return await prisma.notification.create({
+		await prisma.notification.create({
 			data: {
 				userId,
 				sourceId,
@@ -154,7 +154,7 @@ export const replyCommentPostNotificationAction = async ({
 		if (!parentIdPost) throw new Error("parentIdPost required");
 		if (!path) throw new Error("path required");
 
-		return await prisma.notification.create({
+		await prisma.notification.create({
 			data: {
 				userId,
 				sourceId,
@@ -189,7 +189,7 @@ export const getNotificationsAction = async ({
 
 		const skip = size * page;
 
-		const data = await prisma.notification.findMany({
+		return await prisma.notification.findMany({
 			where: { userId },
 			include: {
 				sourceUser: {
@@ -258,8 +258,8 @@ export const getTotalNotificationsAction = async (
  */
 export const markAsReadNotification = async (
 	notificationId: string,
-	path: string,
-): Promise<void> => {
+	path: string
+) => {
 	try {
 		if (!notificationId) throw new Error("notificationId required");
 		if (!path) throw new Error("path required");
@@ -286,8 +286,8 @@ export const markAsReadNotification = async (
  */
 export const markAllNotificationsAsReadAction = async (
 	userId: string,
-	path: string,
-): Promise<void> => {
+	path: string
+) => {
 	try {
 		if (!userId) throw new Error("userId required");
 		if (!path) throw new Error("path required");
@@ -314,11 +314,11 @@ export const markAllNotificationsAsReadAction = async (
  */
 export const deleteNotificationAction = async (
 	notificationId: string,
-	path: string,
-): Promise<void> => {
+	path: string
+) => {
 	try {
 		if (!notificationId) throw new Error("notificationId required");
-
+		
 		await prisma.notification.delete({
 			where: { id: notificationId },
 		});
