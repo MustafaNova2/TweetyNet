@@ -10,7 +10,6 @@ import { MouseEvent, useEffect, useRef, useState, useTransition } from "react";
 import Unread from "./Unread";
 import Menu from "./Menu";
 import { usePrevious } from "@/hooks/usePrevious";
-import TweetText from "@/components/sharing/TweetText";
 
 interface Props {
   dataNotification: DataNotification;
@@ -20,6 +19,7 @@ interface Props {
 const PostNotification = ({ dataNotification, currentUsername }: Props) => {
   const [isMounted, setIsMounted] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const { addToNavigationHistory } = usePrevious();
 
 	const router = useRouter();
 	const path = usePathname();
@@ -30,13 +30,15 @@ const PostNotification = ({ dataNotification, currentUsername }: Props) => {
 
     if (isPending) return;
 
-    window.location.href = `/${currentUsername}/status/${dataNotification.post?.id}`;
+    startTransition(() => {
+      if (!dataNotification.isRead) {
+        markAsReadNotification(dataNotification.id, path);
+      }
 
-    if (!dataNotification.isRead) {
-      startTransition(() => {
-        markAsReadNotification(dataNotification.id, path)
-      })
-    }
+      const targetPath = `/${currentUsername}/status/${dataNotification.post?.id}`;
+      router.push(targetPath);
+      addToNavigationHistory(getCurrentPath());
+    })
   }
 
 		startTransition(() => {
@@ -80,9 +82,23 @@ const PostNotification = ({ dataNotification, currentUsername }: Props) => {
 		return options[activityType];
 	};
 
-	useEffect(() => {
-		setIsMounted(true);
-	}, []);
+  return (
+    <div
+      onClick={(e) => handleNavigation(e)}
+      className={cn("notifications__component", isPending && 'notifications__component-disabled')}
+    >
+      <div className="flex justify-center items-center w-[40px] h-[40px]">
+        {showActivityImage(dataNotification.activityType ?? "")}
+      </div>
+      <div className="notifications__component-body">
+        <div className="flex flex-col space-y-2 flex-1">
+          <Image
+            src={dataNotification.sourceUser?.imageUrl ?? "/assets/small-x-logo.svg"}
+            alt={dataNotification.sourceUser?.username ?? "Logo Twitter"}
+            width={40}
+            height={40}
+            className="object-cover rounded-full w-[40px] h-[40px]"
+          />
 
 	if (!isMounted) return null;
 
