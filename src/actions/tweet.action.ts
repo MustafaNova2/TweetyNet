@@ -82,16 +82,16 @@ export async function getTweetAction(id: string): Promise<GetTweetActionType> {
 						name: true,
 						username: true,
 						followers: true,
-						followings: true,
-					},
+						followings: true
+					}
 				},
 				bookmarks: true,
 				likes: true,
 				_count: {
 					select: {
-						replies: true,
-					},
-				},
+						replies: true
+					}
+				}
 			},
 		});
 	} catch (error) {

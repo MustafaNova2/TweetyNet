@@ -1,5 +1,6 @@
 import { Bookmark, Follower, Like, Thread } from "@prisma/client";
-import { InitialProps } from ".";
+import { UserWithFollowers } from "./user.interface";
+import { InitialProps } from "./interface";
 
 interface User {
 	id: string;
@@ -10,13 +11,34 @@ interface User {
 	followers: Follower[];
 }
 
+interface User {
+	id: string;
+	imageUrl: string;
+	username: string;
+	name: string;
+	followings: Follower[];
+	followers: Follower[];
+}
+
+interface Replies extends Thread {
+	likes: Like[];
+	bookmarks: Bookmark[];
+}
+
+export interface MultipleTweetWithConnection extends Thread {
+	replies: RepliesId[];
+	user: UserWithFollowers;
+	bookmarks: Bookmark[];
+	likes: Like[];
+}
+
 export interface DetailTweet extends Thread {
 	user: User;
 	likes: Like[];
 	bookmarks: Bookmark[];
 	_count: {
 		replies: number;
-	};
+	}
 }
 
 export interface DataTweet {

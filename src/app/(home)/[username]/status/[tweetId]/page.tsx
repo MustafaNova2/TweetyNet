@@ -28,7 +28,7 @@ const Page = async ({ params, searchParams }: Props) => {
 	const currentUser = await getUserAction(clerkUser.id);
 	if (!currentUser) redirect("/");
 
-  let initialDataTweets = await getTweetsAction({
+  const initialDataTweets = await getTweetsAction({
     userId: user.id,
     parentId: tweetId,
     isFollowing: false
