@@ -1,14 +1,10 @@
-"use client";
-
-import { GetTweetsActionType } from "@/types/tweet.type";
+import { DetailTweet } from "@/interfaces/tweet.interface"
 import Tweets from "../cards/tweets/Tweets";
 import PaginationButtons from "../sharing/PaginationButtons";
 
 interface Props {
-	tweets: GetTweetsActionType;
-	userId: string;
-	page: number;
-	queryQ: string;
+  tweets: DetailTweet[] | undefined;
+  userId: string;
 }
 
 const Media = ({ tweets, userId, page, queryQ }: Props) => {

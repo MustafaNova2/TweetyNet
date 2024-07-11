@@ -1,6 +1,5 @@
-"use client";
-
-import Tweets from "../cards/tweets/Tweets";
+import { DetailTweet } from "@/interfaces/tweet.interface"
+import Tweets from "../cards/tweets/Tweets"
 import { UserWithFollowers } from "@/interfaces/user.interface";
 import { User } from "@prisma/client";
 import UsersTwo from "../cards/UsersTwo";
@@ -9,11 +8,10 @@ import { GetTweetsActionType } from "@/types/tweet.type";
 import PaginationButtons from "../sharing/PaginationButtons";
 
 interface Props {
-	tweets: GetTweetsActionType;
-	people: User[] | undefined;
-	currentUser: UserWithFollowers;
-	queryQ: string;
-	page: number;
+  tweets: DetailTweet[] | undefined;
+  people: User[] | undefined;
+  currentUser: UserWithFollowers;
+  queryQ: string;
 }
 
 const Top = ({ tweets, currentUser, people, queryQ, page }: Props) => {

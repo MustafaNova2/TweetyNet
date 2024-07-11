@@ -1,18 +1,19 @@
 "use client";
 
-import { DataTweet, DetailTweet } from "@/interfaces/tweet.interface";
-import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { customDatePost, getCurrentPath } from "@/lib/utils";
-import { renderText } from "@/lib/tweet";
-import { Like, Share, Comment, Menu } from "./";
-import TweetText from "@/components/sharing/TweetText";
-import { usePrevious } from "@/hooks/usePrevious";
+import { DataTweet, DetailTweet } from '@/interfaces/tweet.interface'
+import Image from 'next/image'
+import { usePathname, useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { customDatePost } from '@/lib/utils'
+import { useTweetModal } from '@/hooks/useTweetModal'
+import { useReplyTweet } from '@/hooks/useReplyTweet'
+import { renderText } from '@/lib/tweet'
+import { Like, Share, Comment, Menu } from "./"
+import TweetText from '@/components/sharing/TweetText'
 
 interface Props {
-	tweet: DetailTweet;
-	userId: string;
+  tweet: DetailTweet
+  userId: string;
 }
 
 const Tweets = ({ tweet, userId }: Props) => {
@@ -144,4 +145,59 @@ const Tweets = ({ tweet, userId }: Props) => {
 	);
 };
 
-export default Tweets;
+        <section className="flex flex-col space-y-3">
+          {/**
+           * @ImageUrl
+           */}
+          <section>
+            {tweet.imageUrl && (
+              <Image
+                src={tweet.imageUrl}
+                alt="Preview Image"
+                width={600}
+                height={300}
+                loading="lazy"
+                className="object-contain rounded-xl"
+              />
+            )}
+          </section>
+
+          {/**
+           * @Comment
+           * @Like
+           * @Share
+           */}
+          <section className="flex items-center gap-x-8">
+            <Comment
+              totalReplies={tweet._count.replies}
+              replyTweet={replyTweet}
+            />
+            <Like
+              liked={liked!}
+              path={pathname}
+              userId={tweet.user.id}
+              currentUserId={userId}
+              threadId={tweet.id}
+              totalLikes={tweet.likes.length}
+            />
+            {/**
+             * @CopyLink
+             * @Bookmark
+             */}
+            <div className="flex-1 flex justify-end">
+              <Share
+                path={pathname}
+                userId={userId}
+                tweetId={tweet.id}
+                bookmark={bookmark!}
+                username={tweet.user.username}
+              />
+            </div>
+          </section>
+        </section>
+      </div>
+    </section>
+  )
+}
+
+export default Tweets

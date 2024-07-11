@@ -1,14 +1,11 @@
-"use client";
-
+import { DetailTweet } from "@/interfaces/tweet.interface";
 import Tweets from "../cards/tweets/Tweets";
 import { GetTweetsActionType } from "@/types/tweet.type";
 import PaginationButtons from "../sharing/PaginationButtons";
 
 interface Props {
-	userId: string;
-	tweets: GetTweetsActionType;
-	queryQ: string;
-	page: number;
+  userId: string;
+  tweets: DetailTweet[] | undefined;
 }
 
 const Latest = ({ userId, tweets, queryQ, page }: Props) => {
