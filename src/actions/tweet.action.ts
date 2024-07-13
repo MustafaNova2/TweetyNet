@@ -170,45 +170,14 @@ export async function getTweetsByUserIdAction(
 	isReplies?: boolean
 ) {
 	try {
-		if (isReplies) {
-			const replies = await prisma.thread.findMany({
-				where: {
-					userId,
-					parentId: {
-						not: null,
-					},
-				},
-				include: {
-					user: {
-						include: {
-							followers: true,
-							followings: true,
-						},
-					},
-					likes: true,
-					bookmarks: true,
-					replies: {
-						select: {
-							id: true,
-						},
-					},
-				},
-				orderBy: {
-					createdAt: "desc",
-				},
-			});
+		if (!userId) throw new Error('userId required')
 
-			return replies;
-		}
-
-		if (!userId) throw new Error("userId required");
-
-		const skip = size * page;
-
-		const whereFilter = {
-			parentId: isReplies ? { not: null } : parentId ? parentId : null,
-			user: {
-				followers: isFollowing ? { some: { followingId: userId } } : undefined,
+		return await prisma.thread.findMany({
+			where: {
+				userId,
+				parentId: isReplies
+					? { not: null }
+					: null
 			},
 		} as WhereFilter;
 
@@ -239,19 +208,18 @@ export async function getTweetsByUserIdAction(
 					select: {
 						id: true,
 						imageUrl: true,
-						name: true,
 						username: true,
+						name: true,
 						followers: true,
 						followings: true,
 					},
 				},
 				bookmarks: true,
-				likes: true,
 				_count: {
 					select: {
-						replies: true,
-					},
-				},
+						replies: true
+					}
+				}
 			},
 			orderBy: {
 				createdAt: "desc",
@@ -259,16 +227,6 @@ export async function getTweetsByUserIdAction(
 			skip,
 			take: size,
 		});
-
-		const totalCount = await prisma.thread.count({
-			where: whereFilter,
-		});
-		const hasNext = Boolean(totalCount - skip - data.length);
-
-		return {
-			data,
-			hasNext,
-		};
 	} catch (error) {
 		console.log("[GET_TWEETS_ACTION]", error);
 	}
@@ -504,18 +462,22 @@ export async function getLikeTweetsByUserId(userId: string) {
 				thread: {
 					include: {
 						user: {
-							include: {
+							select: {
+								id: true,
+								imageUrl: true,
+								username: true,
+								name: true,
 								followers: true,
 								followings: true,
 							},
 						},
 						likes: true,
 						bookmarks: true,
-						replies: {
+						_count: {
 							select: {
-								id: true,
-							},
-						},
+								replies: true
+							}
+						}
 					},
 				},
 			},

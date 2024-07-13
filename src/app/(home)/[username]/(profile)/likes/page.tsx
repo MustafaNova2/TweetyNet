@@ -1,4 +1,4 @@
-import { getTweetsAction } from "@/actions/tweet.action";
+import { getLikeTweetsByUserIdAction } from "@/actions/tweet.action";
 import { getUserAction, getUserByUsernameAction } from "@/actions/user.action";
 import NotFound from "@/components/sharing/NotFound";
 import Tweets from "@/components/cards/tweets/Tweets";
@@ -57,9 +57,8 @@ const Page = async ({ params, searchParams }: Props) => {
 	const { page: qPage } = searchParams;
 	const page = isValidPage(qPage);
 
-	// currentUser()
-	const clerkUser = await clerkCurrentUser();
-	if (!clerkUser) return null;
+  let likeTweets = await getLikeTweetsByUserIdAction(user.id);
+  if (!likeTweets?.length) likeTweets = [];
 
 	const currentUser = await getUserAction(clerkUser.id);
 	if (!currentUser) redirect("/");
