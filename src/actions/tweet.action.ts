@@ -454,7 +454,7 @@ export async function toggleLikeAction({
 	}
 }
 
-export async function getLikeTweetsByUserId(userId: string) {
+export async function getLikeTweetsByUserIdAction(userId: string) {
 	try {
 		const likes = await prisma.like.findMany({
 			where: { userId },
@@ -548,11 +548,28 @@ export async function getTotalBookmarksAction(
 	try {
 		if (!userId) throw new Error("userId required");
 
-		return await prisma.thread.count({
-			where: {
-				bookmarks: {
-					some: {
-						userId,
+		const results = await prisma.bookmark.findMany({
+			where: { userId },
+			include: {
+				thread: {
+					include: {
+						user: {
+							select: {
+								id: true,
+								name: true,
+								username: true,
+								imageUrl: true,
+								followers: true,
+								followings: true,
+							},
+						},
+						bookmarks: true,
+						likes: true,
+						_count: {
+							select: {
+								replies: true
+							}
+						}
 					},
 				},
 			},
