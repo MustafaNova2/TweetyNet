@@ -5,12 +5,47 @@ import { redirect } from "next/navigation";
 import { isValidPage } from "@/lib/utils";
 import PaginationButtons from "@/components/sharing/PaginationButtons";
 import Tweets from "@/components/cards/tweets/Tweets";
-import NotFound from "@/components/sharing/NotFound";
 
 interface Props {
-	searchParams: {
-		page: string;
-	};
+  searchParams: {
+    page: string;
+  }
+}
+
+const Page = async ({ searchParams }: Props) => {
+  const { page: qPage } = searchParams;
+  const page = isValidPage(qPage);
+
+  const clerkUser = await currentUser()
+  if (!clerkUser) return null;
+
+  const user = await getUserAction(clerkUser.id)
+  if (!user) redirect('/');
+
+  const isFollowing = true;
+  const tweets = await getTweetsAction({ userId: user.id, isFollowing, page });
+
+  return (
+    <>
+      {tweets?.data.length
+        && (
+          <>
+            {tweets?.data.map(tweet => (
+              <Tweets
+                tweet={tweet}
+                userId={user.id}
+              />
+            ))}
+
+            <PaginationButtons
+              currentPage={page}
+              currentPath="/home/following"
+              hasNext={tweets.hasNext}
+            />
+          </>
+        )}
+    </>
+  )
 }
 
 const Page = async ({ searchParams }: Props) => {
