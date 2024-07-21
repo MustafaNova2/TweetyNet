@@ -99,42 +99,44 @@ export async function getTweetAction(id: string): Promise<GetTweetActionType> {
 	}
 }
 
-/**
- * Retrieves tweets based on the provided parameters.
- *
- * @param {GetTweetsActionProps} param - The parameters for retrieving tweets.
- * @param {number} param.size - The number of tweets to retrieve per page. Default is 30.
- * @param {number} param.page - The page number of tweets to retrieve. Default is 0.
- * @param {string} param.userId - The ID of the user whose tweets are being retrieved.
- * @param {boolean} param.isFollowing - Whether to retrieve tweets from users that the specified user is following. Default is false.
- * @param {boolean} param.isBookmarks - Whether to retrieve bookmarked tweets of the specified user. Default is false.
- * @param {boolean} param.isProfile - Whether to retrieve tweets of the specified user's profile. Default is false.
- * @param {boolean} param.isReplies - Whether to retrieve tweets that are replies to other tweets. Default is false.
- * @param {boolean} param.isLikes - Whether to retrieve tweets that the specified user has liked. Default is false.
- * @param {string} param.parentId - The ID of the parent tweet if retrieving replies. Default is an empty string.
- * @return {Promise<GetTweetsActionType>} - A promise that resolves to the retrieved tweets.
- */
+type WhereFilter = {
+	parentId: string | null,
+	user: {
+		followers: { some: { followingId: string } | undefined }
+	}
+	bookmarks: { some: { userId: string } } | undefined
+}
+
 export async function getTweetsAction({
 	size = 30,
 	page = 0,
 	userId,
-	isFollowing,
+	isFollowing = false,
+	isBookmarks = false,
 	parentId = "",
 }: GetTweetsActionProps) {
 	try {
 		if (!userId) throw new Error("userId required");
-		
+
 		const skip = size * page;
 
-		const data =  await prisma.thread.findMany({
-			where: {
-				parentId: parentId ? parentId : null,
-				user: {
-					followers: isFollowing
-						? { some: { followingId: userId } }
-						: undefined,
-				},
+		const whereFilter = {
+			parentId: parentId ? parentId : null,
+			user: {
+				followers: isFollowing ? { some: { followingId: userId } } : undefined,
 			},
+		} as WhereFilter;
+
+		if (isBookmarks) {
+			whereFilter.bookmarks = {
+				some: {
+					userId,
+				},
+			};
+		}
+
+		const data = await prisma.thread.findMany({
+			where: whereFilter,
 			include: {
 				user: {
 					select: {
@@ -143,16 +145,16 @@ export async function getTweetsAction({
 						name: true,
 						username: true,
 						followers: true,
-						followings: true
-					}
+						followings: true,
+					},
 				},
 				bookmarks: true,
 				likes: true,
 				_count: {
 					select: {
-						replies: true
-					}
-				}
+						replies: true,
+					},
+				},
 			},
 			orderBy: {
 				createdAt: "desc",
@@ -162,19 +164,14 @@ export async function getTweetsAction({
 		});
 
 		const totalCount = await prisma.thread.count({
-			where: {
-				parentId: parentId ? parentId : null,
-				user: {
-					followers: isFollowing ? { some: { followingId: userId } } : undefined,
-				},
-			},
-		})
+			where: whereFilter,
+		});
 		const hasNext = Boolean(totalCount - skip - data.length);
 
 		return {
 			data,
 			hasNext,
-		}
+		};
 	} catch (error) {
 		console.log("[GET_TWEETS_ACTION]", error);
 	}
@@ -185,14 +182,12 @@ export async function getTweetsByUserIdAction(
 	isReplies?: boolean
 ) {
 	try {
-		if (!userId) throw new Error('userId required')
+		if (!userId) throw new Error("userId required");
 
 		return await prisma.thread.findMany({
 			where: {
 				userId,
-				parentId: isReplies
-					? { not: null }
-					: null
+				parentId: isReplies ? { not: null } : null,
 			},
 		} as WhereFilter;
 
@@ -232,9 +227,9 @@ export async function getTweetsByUserIdAction(
 				bookmarks: true,
 				_count: {
 					select: {
-						replies: true
-					}
-				}
+						replies: true,
+					},
+				},
 			},
 			orderBy: {
 				createdAt: "desc",
@@ -388,14 +383,14 @@ export async function getTweetsBySearchAction({
 				bookmarks: true,
 				_count: {
 					select: {
-						replies: true
-					}
-				}
+						replies: true,
+					},
+				},
 			},
 			orderBy: {
 				likes: {
-					_count: "desc"
-				}
+					_count: "desc",
+				},
 			},
 			skip,
 			take: size,
@@ -490,9 +485,9 @@ export async function getLikeTweetsByUserIdAction(userId: string) {
 						bookmarks: true,
 						_count: {
 							select: {
-								replies: true
-							}
-						}
+								replies: true,
+							},
+						},
 					},
 				},
 			},
@@ -563,32 +558,67 @@ export async function getTotalBookmarksAction(
 	try {
 		if (!userId) throw new Error("userId required");
 
-		const results = await prisma.bookmark.findMany({
-			where: { userId },
+		return await prisma.thread.findMany({
+			where: {
+				bookmarks: {
+					some: {
+						userId,
+					},
+				},
+			},
 			include: {
-				thread: {
-					include: {
-						user: {
-							select: {
-								id: true,
-								name: true,
-								username: true,
-								imageUrl: true,
-								followers: true,
-								followings: true,
-							},
-						},
-						bookmarks: true,
-						likes: true,
-						_count: {
-							select: {
-								replies: true
-							}
-						}
+				user: {
+					select: {
+						id: true,
+						name: true,
+						username: true,
+						imageUrl: true,
+						followers: true,
+						followings: true,
+					},
+				},
+				bookmarks: true,
+				likes: true,
+				_count: {
+					select: {
+						replies: true,
 					},
 				},
 			},
 		});
+
+		// const results = await prisma.bookmark.findMany({
+		// 	where: { userId },
+		// 	include: {
+		// 		thread: {
+		// 			include: {
+		// 				user: {
+		// 					select: {
+		// 						id: true,
+		// 						name: true,
+		// 						username: true,
+		// 						imageUrl: true,
+		// 						followers: true,
+		// 						followings: true,
+		// 					},
+		// 				},
+		// 				bookmarks: true,
+		// 				likes: true,
+		// 				_count: {
+		// 					select: {
+		// 						replies: true
+		// 					}
+		// 				}
+		// 			},
+		// 		},
+		// 	},
+		// });
+
+		// if (!results) return [];
+
+		// const tweets = results.map((value) => value.thread);
+
+		// return tweets;
 	} catch (error) {
 		console.log("[ERROR_GET_BOOKMARKS_ACTION]", error);
 	}
