@@ -8,12 +8,12 @@ import PaginationButtons from "@/components/sharing/PaginationButtons";
 import { isValidPage } from "@/lib/utils";
 
 interface Props {
-	params: {
-		username: string;
-	};
-	searchParams: {
-		page: string;
-	};
+  params: {
+    username: string;
+  };
+  searchParams: {
+    page: string;
+  }
 }
 
 export const generateMetadata = async ({ params }: Props) => {
@@ -34,8 +34,10 @@ export const generateMetadata = async ({ params }: Props) => {
   }
 }
 
-const Page = async ({ params }: Props) => {
-  const username = params.username;
+const Page = async ({ params, searchParams }: Props) => {
+  const { username } = params;
+  const { page: qPage } = searchParams;
+  const page = isValidPage(qPage);
 
 	if (!user) {
 		return {
@@ -56,12 +58,32 @@ const Page = async ({ params, searchParams }: Props) => {
 	const { page: qPage } = searchParams;
 	const page = isValidPage(qPage);
 
-	// currentUser()
-	const clerkUser = await clerkCurrentUser();
-	if (!clerkUser) return null;
+  const tweets = await getTweetsAction({
+    userId: user.id,
+    isProfile: true,
+    page
+  });
 
-	const currentUser = await getUserAction(clerkUser.id);
-	if (!currentUser) redirect("/");
+  return (
+    tweets?.data.length
+    ? (
+      <>
+        {tweets?.data.map(tweet => (
+          <Tweets
+            tweet={tweet}
+            userId={user.id}
+          />
+        ))}
+
+        <PaginationButtons
+          currentPage={page}
+          currentPath={`/${user.username}`}
+          hasNext={tweets.hasNext}
+        />
+      </>
+    ) : null
+  )
+}
 
 	const user = await getUserByUsernameAction(username);
 	if (!user) return <NotFound />;
