@@ -1,4 +1,4 @@
-import { getLikeTweetsByUserIdAction } from "@/actions/tweet.action";
+import { getTweetsAction } from "@/actions/tweet.action";
 import { getUserAction, getUserByUsernameAction } from "@/actions/user.action";
 import NotFound from "@/components/sharing/NotFound";
 import Tweets from "@/components/cards/tweets/Tweets";
@@ -8,12 +8,12 @@ import { isValidPage } from "@/lib/utils";
 import PaginationButtons from "@/components/sharing/PaginationButtons";
 
 interface Props {
-	params: {
-		username: string;
-	};
-	searchParams: {
-		page: string;
-	};
+  params: {
+    username: string;
+  };
+  searchParams: {
+    page: string;
+  }
 }
 
 export const generateMetadata = async ({ params }: Props) => {
@@ -35,8 +35,10 @@ export const generateMetadata = async ({ params }: Props) => {
 }
 
 
-const Page = async ({ params }: Props) => {
-  const username = params.username;
+const Page = async ({ params, searchParams }: Props) => {
+  const { username } = params;
+  const { page: qPage } = searchParams;
+  const page = isValidPage(qPage);
 
 	if (!user) {
 		return {
@@ -57,11 +59,12 @@ const Page = async ({ params, searchParams }: Props) => {
 	const { page: qPage } = searchParams;
 	const page = isValidPage(qPage);
 
-  let likeTweets = await getLikeTweetsByUserIdAction(user.id);
-  if (!likeTweets?.length) likeTweets = [];
-
-	const currentUser = await getUserAction(clerkUser.id);
-	if (!currentUser) redirect("/");
+  let tweets = await getTweetsAction({
+    userId: user.id,
+    isProfile: true,
+    isLikes: true,
+    page
+  });
 
 	const user = await getUserByUsernameAction(username);
 	if (!user) return <NotFound />;
@@ -73,19 +76,27 @@ const Page = async ({ params, searchParams }: Props) => {
 		page,
 	});
 
-	/**
-	 * Generates a comment for the given function body.
-	 *
-	 * @return {JSX.Element} The JSX element of the NotFound component.
-	 */
-	const savePostsForLater = (): JSX.Element => {
-		const isSameUserId = currentUser.id === user.id;
-		const title = isSameUserId
-			? "You don’t have any likes yet"
-			: `@${user.username} hasn’t`;
-		const description = isSameUserId
-			? "Tap the heart on any post to show it some love. When you do, it’ll show up here.."
-			: "When they do, those posts will show up here.";
+  return (
+    !tweets?.data.length
+      ? savePostsForLater()
+      : (
+        <>
+          {tweets?.data.map(tweet => (
+            <Tweets
+              tweet={tweet}
+              userId={user.id}
+            />
+          ))}
+
+          <PaginationButtons
+            currentPage={page}
+            currentPath={`/${user.username}/likes`}
+            hasNext={tweets.hasNext}
+          />
+        </>
+      )
+  )
+}
 
 		return <NotFound title={title} description={description} />;
 	};
