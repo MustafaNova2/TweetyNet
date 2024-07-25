@@ -1,4 +1,4 @@
-import { getNotifications } from '@/actions/notification.action'
+import { getNotificationsAction } from '@/actions/notification.action'
 import { getUserAction } from '@/actions/user.action'
 import Topbar from '@/components/notifications/Topbar'
 import Loading from '@/components/sharing/Loading'
@@ -26,17 +26,10 @@ const layout = async ({ children }: Props) => {
 	const user = await getUserAction(clerkUser.id);
 	if (!user) redirect("/");
 
-	const totalUnreadNotifications = await getTotalNotificationsAction(user.id);
+  let notifications = await getNotificationsAction({
+    userId: user.id
+  });
 
-	return (
-		<>
-			<Topbar
-				userId={user.id}
-				totalUnreadNotifications={totalUnreadNotifications ?? 0}
-			/>
-			<Suspense fallback={<Loading />}>{children}</Suspense>
-		</>
-	);
-};
+  const isNotificationEmpty = !Boolean(notifications?.data.length);
 
 export default layout;

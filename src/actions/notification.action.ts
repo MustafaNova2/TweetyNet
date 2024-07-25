@@ -170,15 +170,6 @@ export const replyCommentPostNotificationAction = async ({
 	}
 };
 
-/**
- * Retrieves notifications for a specific user.
- *
- * @param {GetNotificationsActionProps} props - The parameters for retrieving notifications.
- * @param {string} props.userId - The ID of the user.
- * @param {number} props.size - The number of notifications to retrieve per page (default is 30).
- * @param {number} props.page - The page number to retrieve (default is 0).
- * @return {Promise<GetNotificationsActionType>} - The notifications for the user.
- */
 export const getNotificationsAction = async ({
 	userId,
 	size = 30,
@@ -189,7 +180,7 @@ export const getNotificationsAction = async ({
 
 		const skip = size * page;
 
-		return await prisma.notification.findMany({
+		const data = await prisma.notification.findMany({
 			where: { userId },
 			include: {
 				sourceUser: {
@@ -215,14 +206,14 @@ export const getNotificationsAction = async ({
 		});
 
 		const remainingData = await prisma.notification.count({
-			where: { userId },
-		});
+			where: { userId }
+		})
 		const hasNext = Boolean(remainingData - data.length - skip);
 
 		return {
 			data,
-			hasNext,
-		};
+			hasNext
+		}
 	} catch (error) {
 		console.info("[ERROR_GET_NOTIFICATIONS]", error);
 	}
