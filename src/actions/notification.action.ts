@@ -219,34 +219,19 @@ export const getNotificationsAction = async ({
 	}
 };
 
-/**
- * Retrieves the total number of unread notifications for a given user.
- *
- * @param {string} userId - The ID of the user.
- * @return {Promise<GetTotalNotificationsActionType>} - The total number of unread notifications for the user.
- */
-export const getTotalNotificationsAction = async (
-	userId: string,
-): Promise<GetTotalNotificationsActionType> => {
+export const getTotalNotificationsAction = async (userId: string): Promise<number | undefined> => {
 	try {
 		return await prisma.notification.count({
 			where: {
 				userId,
-				isRead: { not: true },
-			},
-		});
+				isRead: { not: true }
+			}
+		})
 	} catch (error) {
 		console.info("[ERROR_GET_TOTAL_NOTIFICATIONS_ACTION]", error);
 	}
-};
+}
 
-/**
- * Marks a notification as read.
- *
- * @param {string} notificationId - The ID of the notification.
- * @param {string} path - The path to revalidate.
- * @return {Promise<void>} - A promise that resolves when the notification is marked as read.
- */
 export const markAsReadNotification = async (
 	notificationId: string,
 	path: string
