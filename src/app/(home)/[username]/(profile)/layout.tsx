@@ -1,13 +1,13 @@
 import { ReactNode } from "react";
 import { currentUser as clerkCurrentUser } from "@clerk/nextjs";
 import { getUserAction, getUserByUsernameAction } from "@/actions/user.action";
-import { redirect } from "next/navigation";
-import NotFound from "@/components/sharing/404";
-import UserProfile from "@/components/profile/UserProfile";
-import Topbar from "@/components/profile/Topbar";
-import Tabs from "@/components/profile/Tabs";
-import ButtonCreatePostMobile from "@/components/sharing/ButtonCreatePostMobile";
-import { getTotalTweetsAction } from "@/actions/tweet.action";
+import { redirect } from 'next/navigation';
+import NotFound from '@/components/sharing/404';
+import UserProfile from '@/components/profile/UserProfile';
+import Topbar from '@/components/profile/Topbar';
+import Tabs from '@/components/profile/Tabs';
+import ButtonCreatePostMobile from '@/components/sharing/ButtonCreatePostMobile';
+import { getTotalTweetsAction } from '@/actions/tweet.action';
 
 interface Props {
 	children: ReactNode;
@@ -51,11 +51,32 @@ const Layout = async ({ children, params }: Props) => {
 	const user = await getUserByUsernameAction(username);
 	if (!user) return <NotFound />;
 
-	const [totalTweets, totalReplies, totalLikes] = await Promise.all([
-		getTotalTweetsAction({ userId: user.id, isProfile: true }),
-		getTotalTweetsAction({ userId: user.id, isProfile: true, isReplies: true }),
-		getTotalTweetsAction({ userId: user.id, isProfile: true, isLikes: true }),
-	]);
+  const [totalTweets, totalReplies, totalLikes] = await Promise.all([
+    getTotalTweetsAction({ userId: user.id, isProfile: true }),
+    getTotalTweetsAction({ userId: user.id, isProfile: true, isReplies: true }),
+    getTotalTweetsAction({ userId: user.id, isProfile: true, isLikes: true }),
+  ])
+
+  return (
+    <>
+      <ButtonCreatePostMobile />
+      <Topbar
+        name={user.name}
+        username={user.username}
+        totalTweets={totalTweets ?? 0}
+        totalReplies={totalReplies ?? 0}
+        totalLikes={totalLikes ?? 0}
+      />
+      <UserProfile
+        isMyProfile={currentUser.id === user.id}
+        user={user}
+        currentUser={{ id: currentUser.id, username: currentUser.username }}
+      />
+      <Tabs username={user.username} />
+      {children}
+    </>
+  )
+}
 
 	return (
 		<>
