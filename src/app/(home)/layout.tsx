@@ -22,10 +22,7 @@ const layout = async ({ children }: Props) => {
 	const isCompleted = user.isCompleted;
 	if (!isCompleted) redirect("/onboarding");
 
-	const [users, totalUnreadNotifications] = await Promise.all([
-		getUsersAction({ userId: user.id }),
-		getTotalNotificationsAction(user.id),
-	]);
+    const users = await getUsersAction({ userId: user.id });
 
     const totalUnreadNotifications = await getTotalNotificationsAction(user.id)
 
@@ -43,7 +40,7 @@ const layout = async ({ children }: Props) => {
                     {children}
                 </section>
                 <RightSidebar
-                    users={users}
+                    users={users?.data!}
                     user={user}
                 />
             </section>
