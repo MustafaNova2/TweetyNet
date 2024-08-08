@@ -1,4 +1,4 @@
-import Loading from "@/components/sharing/Loading";
+import Loading from '@/components/sharing/Loading'
 
 const loading = () => {
 	return <Loading />;
