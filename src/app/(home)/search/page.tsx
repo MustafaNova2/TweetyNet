@@ -55,57 +55,29 @@ const Page = async ({ searchParams }: Props) => {
 		page,
 	});
 
-	/**
-	 * Generates the content to be displayed based on the query and user information.
-	 *
-	 * @return {React.ReactNode} The generated content to be displayed.
-	 */
-	const DisplayContent = (): ReactNode => {
-		const Comp = {
-			top: (
-				<Top
-					currentUser={user}
-					queryQ={queryQ}
-					page={page}
-					people={users?.data}
-					tweets={tweets}
-				/>
-			),
-			latest: (
-				<Latest userId={user.id} tweets={tweets} queryQ={queryQ} page={page} />
-			),
-			people: (
-				<People page={page} queryQ={queryQ} people={users} currentUser={user} />
-			),
-			media: (
-				<Media tweets={tweets} userId={user.id} page={page} queryQ={queryQ} />
-			),
-			notfound: (
-				<NotFound
-					title={`No results for "${queryQ}"`}
-					description="Try searching for something else"
-				/>
-			),
-		} as any;
+  /**
+   * @DisplayContent - Tabs
+   * Top
+   * Latest
+   * People
+   * Media
+   */
+  const DisplayContent = () => {
+    const Comp = {
+      "top": <Top currentUser={user} queryQ={queryQ} people={people?.data} tweets={tweets} />,
+      "latest": <Latest userId={user.id} tweets={tweets} />,
+      "people": <People queryQ={queryQ} people={people?.data} currentUser={user} />,
+      "media": <Media tweets={tweets} userId={user.id} />,
+      "notfound": <NotFound title={`No results for "${queryQ}"`} description="Try searching for something else" />
+    } as any
 
-		const [isUsersDataExist, isTweetsDataExist, isQueryFExist] = [
-			Boolean(users?.data.length),
-			Boolean(tweets?.data.length),
-			Boolean(queryF),
-		];
+    if (!people?.data.length && !tweets?.length) return Comp["notfound"];
+    if (typeof queryF == "undefined") return Comp["top"];
 
-		if (!isUsersDataExist && !isTweetsDataExist) return Comp["notfound"];
-		if (!isQueryFExist) return Comp["top"];
+    return Comp[queryF.toLowerCase()];
+  }
 
 		return Comp[queryF.toLowerCase()];
 	};
-
-	return (
-		<>
-			<Tabs />
-			<DisplayContent />
-		</>
-	);
-};
 
 export default Page;
