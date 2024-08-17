@@ -8,18 +8,7 @@ import {
 	GetTweetsBySearchActionProps,
 } from "@/interfaces/tweet.interface";
 import prisma from "@/lib/prismadb";
-import {
-	CreateTweetActionType,
-	DeleteBookmarksAction,
-	DeleteTweetActionType,
-	GetTotalBookmarksActionType,
-	GetTotalTweetsActionType,
-	GetTweetActionType,
-	GetTweetsActionType,
-	ToggleBookmarkActionType,
-	ToggleLikeActionType,
-	WhereFilter,
-} from "@/types/tweet.type";
+import { GetTweetsActionType } from "@/types/tweet.type";
 import { revalidatePath } from "next/cache";
 
 /**
@@ -306,100 +295,11 @@ export async function getTweetsByUserIdAction(
 	}
 }
 
-/**
- * Calculates the total number of tweets based on the given criteria.
- *
- * @param {GetTweetsActionProps} getTweetsActionProps - The properties for getting tweets.
- * @param {string} getTweetsActionProps.userId - The ID of the user.
- * @param {boolean} [getTweetsActionProps.isFollowing=false] - Indicates whether to include tweets from users the user is following.
- * @param {boolean} [getTweetsActionProps.isBookmarks=false] - Indicates whether to include bookmarked tweets.
- * @param {boolean} [getTweetsActionProps.isProfile=false] - Indicates whether to include tweets from the user's profile.
- * @param {boolean} [getTweetsActionProps.isReplies=false] - Indicates whether to include replies to tweets.
- * @param {boolean} [getTweetsActionProps.isLikes=false] - Indicates whether to include tweets that the user has liked.
- * @param {string} [getTweetsActionProps.parentId=""] - The ID of the parent tweet.
- * @return {Promise<GetTotalTweetsActionType>} The total number of tweets that match the criteria, or undefined if an error occurs.
- */
-export async function getTotalTweetsAction({
-	userId,
-	isFollowing = false,
-	isBookmarks = false,
-	isProfile = false,
-	isReplies = false,
-	isLikes = false,
-	parentId = "",
-}: GetTweetsActionProps): Promise<GetTotalTweetsActionType> {
-	try {
-		return await prisma.thread.findMany({
-			where: {
-				parentId: null,
-				OR: [
-					{
-						text: {
-							contains: searchQuery,
-						},
-					},
-					{
-						user: {
-							OR: [
-								{
-									name: {
-										contains: searchQuery,
-									},
-								},
-								{
-									username: {
-										contains: searchQuery,
-									},
-								},
-							],
-						},
-					},
-				],
-			},
-		} as WhereFilter;
-
-		if (isBookmarks) {
-			whereFilter.bookmarks = {
-				some: {
-					userId,
-				},
-			};
-		}
-
-		if (isProfile) {
-			whereFilter.userId = userId;
-		}
-
-		if (isLikes) {
-			whereFilter.likes = {
-				some: {
-					userId,
-				},
-			};
-		}
-
-		return await prisma.thread.count({
-			where: whereFilter,
-		});
-	} catch (error) {
-		console.info("[ERROR_GET_TOTAL_TWEETS_ACTION]", error);
-	}
-}
-
-/**
- * Retrieves tweets based on a search query.
- *
- * @param {GetTweetsBySearchActionProps} param - The parameter object.
- * @param {number} param.size - The number of tweets to retrieve (default: 30).
- * @param {number} param.page - The page of tweets to retrieve (default: 0).
- * @param {string} param.searchQuery - The search query to filter tweets by (default: "").
- * @return {Promise<GetTweetsActionType>} A promise that resolves to an object containing the retrieved tweets and a flag indicating whether there is more data to fetch.
- */
 export async function getTweetsBySearchAction({
 	size = 30,
 	page = 0,
 	searchQuery = "",
-}: GetTweetsBySearchActionProps): Promise<GetTweetsActionType> {
+}: GetTweetsBySearchActionProps): Promise<GetTweetsActionType | undefined> {
 	try {
 		const skip = size * page;
 
@@ -459,6 +359,16 @@ export async function getTweetsBySearchAction({
 			skip,
 			take: size,
 		});
+		
+		const remainingData = await prisma.thread.count({
+			where: whereFilter
+		})
+		const hasNext = Boolean(remainingData - skip - data.length);
+
+		return {
+			data,
+			hasNext
+		}
 	} catch (error) {
 		console.info("[ERROR_GET_TWEETS_BY_SEARCH_ACTION]", error);
 	}
