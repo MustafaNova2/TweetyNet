@@ -1,26 +1,30 @@
-import { DetailTweet } from "@/interfaces/tweet.interface";
+"use client"
+
 import Tweets from "../cards/tweets/Tweets";
 import { GetTweetsActionType } from "@/types/tweet.type";
-import PaginationButtons from "../sharing/PaginationButtons";
 
 interface Props {
   userId: string;
-  tweets: DetailTweet[] | undefined;
+  tweets: GetTweetsActionType | undefined;
 }
 
-const Latest = ({ userId, tweets, queryQ, page }: Props) => {
-	const ascendingTweets = tweets?.data.sort((a, b) => {
-			const dateA = new Date(a.createdAt).getTime() as number;
-			const dateB = new Date(b.createdAt).getTime() as number;
-			return dateB - dateA;
-		}),
-		path = `/search?q=${queryQ}&f=latest`;
+const Latest = ({ userId, tweets }: Props) => {
+  const ascendingTweets = tweets?.data.sort((a, b) => {
+    const dateA = new Date(a.createdAt).getTime() as number;
+    const dateB = new Date(b.createdAt).getTime() as number;
+    return dateB - dateA;
+  })
 
-	return tweets?.data.length && ascendingTweets?.length ? (
-		<>
-			{ascendingTweets.map((tweet) => (
-				<Tweets key={tweet.id} tweet={tweet} userId={userId} />
-			))}
+  return (
+    ascendingTweets?.length && ascendingTweets.map(tweet => (
+      <Tweets
+        key={tweet.id}
+        tweet={tweet}
+        userId={userId}
+      />
+    ))
+  )
+}
 
 			<PaginationButtons
 				currentPage={page}
