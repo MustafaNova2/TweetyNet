@@ -66,15 +66,27 @@ const Page = async ({ params, searchParams }: Props) => {
     page
   });
 
-	const user = await getUserByUsernameAction(username);
-	if (!user) return <NotFound />;
+  /**
+   * Generates a comment for the given function body.
+   *
+   * @return {JSX.Element} The JSX element of the NotFound component.
+   */
+  const savePostsForLater = (): JSX.Element => {
+    const isSameUserId = currentUser.id === user.id
+    const title = isSameUserId
+      ? "You don’t have any likes yet"
+      : `@${user.username} hasn’t`;
+    const description = isSameUserId
+      ? "Tap the heart on any post to show it some love. When you do, it’ll show up here.."
+      : "When they do, those posts will show up here."
 
-	let tweets = await getTweetsAction({
-		userId: user.id,
-		isProfile: true,
-		isLikes: true,
-		page,
-	});
+    return (
+      <NotFound
+        title={title}
+        description={description}
+      />
+    )
+  }
 
   return (
     !tweets?.data.length
