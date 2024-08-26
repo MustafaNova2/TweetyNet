@@ -220,71 +220,6 @@ export async function getTotalTweetsAction({
 	}
 }
 
-export async function getTweetsByUserIdAction(
-	userId: string,
-	isReplies?: boolean
-) {
-	try {
-		if (!userId) throw new Error("userId required");
-
-		return await prisma.thread.findMany({
-			where: {
-				userId,
-				parentId: isReplies ? { not: null } : null,
-			},
-		} as WhereFilter;
-
-		if (isBookmarks) {
-			whereFilter.bookmarks = {
-				some: {
-					userId,
-				},
-			};
-		}
-
-		if (isProfile) {
-			whereFilter.userId = userId;
-		}
-
-		if (isLikes) {
-			whereFilter.likes = {
-				some: {
-					userId,
-				},
-			};
-		}
-
-		const data = await prisma.thread.findMany({
-			where: whereFilter,
-			include: {
-				user: {
-					select: {
-						id: true,
-						imageUrl: true,
-						username: true,
-						name: true,
-						followers: true,
-						followings: true,
-					},
-				},
-				bookmarks: true,
-				_count: {
-					select: {
-						replies: true,
-					},
-				},
-			},
-			orderBy: {
-				createdAt: "desc",
-			},
-			skip,
-			take: size,
-		});
-	} catch (error) {
-		console.log("[GET_TWEETS_ACTION]", error);
-	}
-}
-
 export async function getTweetsBySearchAction({
 	size = 30,
 	page = 0,
@@ -349,16 +284,16 @@ export async function getTweetsBySearchAction({
 			skip,
 			take: size,
 		});
-		
+
 		const remainingData = await prisma.thread.count({
-			where: whereFilter
-		})
+			where: whereFilter,
+		});
 		const hasNext = Boolean(remainingData - skip - data.length);
 
 		return {
 			data,
-			hasNext
-		}
+			hasNext,
+		};
 	} catch (error) {
 		console.info("[ERROR_GET_TWEETS_BY_SEARCH_ACTION]", error);
 	}
@@ -428,29 +363,6 @@ export async function toggleLikeAction({
 	}
 }
 
-export async function getTotalLikesTweetsAction(userId: string) {
-	try {
-		return await prisma.thread.count({
-			where: {
-				likes: {
-					some: { userId },
-				},
-			},
-		});
-	} catch (error) {
-		console.info("[ERROR_GET_TOTAL_LIKES_TWEETS_ACTION]", error);
-	}
-}
-
-/**
- * Toggles a bookmark for a user on a specific thread.
- *
- * @param {ToggleBookmarkActionProps} props - The properties for the toggle bookmark action.
- * @param {string} props.userId - The ID of the user.
- * @param {string} props.threadId - The ID of the thread.
- * @param {string} props.path - The path for revalidation (optional).
- * @return {Promise<ToggleBookmarkActionType>} - The result of the toggle bookmark action.
- */
 export async function toggleBookmarkAction({
 	userId = "",
 	threadId = "",
