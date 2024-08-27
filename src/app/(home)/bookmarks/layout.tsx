@@ -1,4 +1,4 @@
-import { getBookmarksAction } from '@/actions/tweet.action';
+import { getTotalBookmarksAction } from '@/actions/tweet.action';
 import { getUserAction } from '@/actions/user.action';
 import Topbar from '@/components/bookmarks/Topbar';
 import ButtonCreatePostMobile from '@/components/sharing/ButtonCreatePostMobile';
@@ -27,19 +27,21 @@ const Layout = async ({ children }: Props) => {
 	const user = await getUserAction(clerkUser.id);
 	if (!user) redirect("/");
 
-	const bookmarks = await getTotalBookmarksAction(user.id);
+  const bookmarks = await getTotalBookmarksAction(user.id)
 
-	return (
-		<>
-			<ButtonCreatePostMobile />
-			<Topbar
-				username={user.username}
-				userId={user.id}
-				isBookmarksEmpty={!Boolean(bookmarks)}
-			/>
-			<Suspense fallback={<Loading />}>{children}</Suspense>
-		</>
-	);
-};
+  return (
+    <>
+      <ButtonCreatePostMobile />
+      <Topbar
+        username={user.username}
+        userId={user.id}
+        isBookmarksEmpty={!Boolean(bookmarks)}
+      />
+      <Suspense fallback={<Loading />}>
+        {children}
+      </Suspense>
+    </>
+  )
+}
 
-export default Layout;
+export default Layout
