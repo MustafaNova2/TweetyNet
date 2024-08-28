@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -22,13 +22,9 @@ body,
 	@apply focus-within:ring-0 focus-within:ring-offset-0 focus-visible:ring-0 focus-visible:ring-offset-0 !important;
 }
 
-.button__icon-hover {
-	@apply rounded-full hover:bg-gray-300/50 transition-all;
-}
-
 /* font */
 .font-lato {
-	font-family: "Lato", sans-serif;
+	font-family: 'Lato', sans-serif;
 }
 
 @layer base {
