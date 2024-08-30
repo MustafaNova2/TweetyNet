@@ -8,20 +8,21 @@ import {
 } from "@/interfaces/user.interface";
 import prisma from "@/lib/prismadb";
 import { GetUsersActionType } from "@/types/user.type";
+import { User } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 
 /**
  * Saves user action with the given parameters.
  *
- * @param {SaveUserActionProps} props - The props for saving the user action.
- * @param {string} props.id - The ID of the user.
- * @param {string} props.imageUrl - The URL of the user's image.
- * @param {string} props.name - The name of the user.
- * @param {string} props.username - The username of the user.
- * @param {string} props.email - The email of the user.
- * @param {string} props.bio - The bio of the user.
- * @param {boolean} props.isCompleted - Indicates if the user action is completed.
- * @return {Promise<SaveUserActionType>} The updated user object or undefined if not found.
+ * @param {SaveUserActionProps} options - The options for saving the user action.
+ * @param {string} options.id - The ID of the user.
+ * @param {string} options.imageUrl - The URL of the user's image.
+ * @param {string} options.name - The name of the user.
+ * @param {string} options.username - The username of the user.
+ * @param {string} options.email - The email of the user.
+ * @param {string} options.bio - The bio of the user.
+ * @param {boolean} options.isCompleted - Indicates if the user action is completed.
+ * @return {Promise<User | undefined>} The updated user object or undefined if not found.
  */
 export async function saveUserAction({
 	id,
@@ -31,10 +32,11 @@ export async function saveUserAction({
 	email,
 	bio,
 	isCompleted,
-}: SaveUserActionProps): Promise<SaveUserActionType> {
+}: SaveUserActionProps): Promise<User | undefined> {
 	try {
 		if (!id) throw new Error("id required");
 		if (!name) throw new Error("name required");
+		if (!isCompleted) throw new Error("isCompleted required");
 
 		const existingUser = await prisma.user.findUnique({
 			where: { id },
