@@ -113,12 +113,12 @@ export function convertToHttps(url: string): ConvertToHttpsType {
  *
  * @return {string} The current path and search parameters.
  */
-export const getCurrentPath = () => {
+export const getCurrentPath = (): string => {
 	const path = window.location.pathname;
 	const searchParams = window.location.search;
-	
-	return `${path}${searchParams}`
-}
+
+	return `${path}${searchParams}`;
+};
 
 /**
  * Checks if the given page value is valid and returns it.
@@ -131,4 +131,4 @@ export const isValidPage = (qPage: string): number => {
 
 	if (page < 0 || isNaN(page)) return 0;
 	return page;
-}
+};
