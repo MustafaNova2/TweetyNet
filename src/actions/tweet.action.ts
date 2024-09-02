@@ -8,7 +8,18 @@ import {
 	GetTweetsBySearchActionProps,
 } from "@/interfaces/tweet.interface";
 import prisma from "@/lib/prismadb";
-import { GetTweetsActionType, WhereFilter } from "@/types/tweet.type";
+import {
+	CreateTweetActionType,
+	DeleteBookmarksAction,
+	DeleteTweetActionType,
+	GetTotalBookmarksActionType,
+	GetTotalTweetsActionType,
+	GetTweetActionType,
+	GetTweetsActionType,
+	ToggleBookmarkActionType,
+	ToggleLikeActionType,
+	WhereFilter,
+} from "@/types/tweet.type";
 import { revalidatePath } from "next/cache";
 
 /**
@@ -88,6 +99,21 @@ export async function getTweetAction(id: string): Promise<GetTweetActionType> {
 	}
 }
 
+/**
+ * Retrieves tweets based on the provided parameters.
+ *
+ * @param {GetTweetsActionProps} param - The parameters for retrieving tweets.
+ * @param {number} param.size - The number of tweets to retrieve per page. Default is 30.
+ * @param {number} param.page - The page number of tweets to retrieve. Default is 0.
+ * @param {string} param.userId - The ID of the user whose tweets are being retrieved.
+ * @param {boolean} param.isFollowing - Whether to retrieve tweets from users that the specified user is following. Default is false.
+ * @param {boolean} param.isBookmarks - Whether to retrieve bookmarked tweets of the specified user. Default is false.
+ * @param {boolean} param.isProfile - Whether to retrieve tweets of the specified user's profile. Default is false.
+ * @param {boolean} param.isReplies - Whether to retrieve tweets that are replies to other tweets. Default is false.
+ * @param {boolean} param.isLikes - Whether to retrieve tweets that the specified user has liked. Default is false.
+ * @param {string} param.parentId - The ID of the parent tweet if retrieving replies. Default is an empty string.
+ * @return {Promise<GetTweetsActionType>} - A promise that resolves to the retrieved tweets.
+ */
 export async function getTweetsAction({
 	size = 30,
 	page = 0,
@@ -98,7 +124,7 @@ export async function getTweetsAction({
 	isReplies = false,
 	isLikes = false,
 	parentId = "",
-}: GetTweetsActionProps): Promise<GetTweetsActionType | undefined> {
+}: GetTweetsActionProps): Promise<GetTweetsActionType> {
 	try {
 		if (!userId) throw new Error("userId required");
 
@@ -173,6 +199,19 @@ export async function getTweetsAction({
 	}
 }
 
+/**
+ * Calculates the total number of tweets based on the given criteria.
+ *
+ * @param {GetTweetsActionProps} getTweetsActionProps - The properties for getting tweets.
+ * @param {string} getTweetsActionProps.userId - The ID of the user.
+ * @param {boolean} [getTweetsActionProps.isFollowing=false] - Indicates whether to include tweets from users the user is following.
+ * @param {boolean} [getTweetsActionProps.isBookmarks=false] - Indicates whether to include bookmarked tweets.
+ * @param {boolean} [getTweetsActionProps.isProfile=false] - Indicates whether to include tweets from the user's profile.
+ * @param {boolean} [getTweetsActionProps.isReplies=false] - Indicates whether to include replies to tweets.
+ * @param {boolean} [getTweetsActionProps.isLikes=false] - Indicates whether to include tweets that the user has liked.
+ * @param {string} [getTweetsActionProps.parentId=""] - The ID of the parent tweet.
+ * @return {Promise<GetTotalTweetsActionType>} The total number of tweets that match the criteria, or undefined if an error occurs.
+ */
 export async function getTotalTweetsAction({
 	userId,
 	isFollowing = false,
@@ -181,7 +220,7 @@ export async function getTotalTweetsAction({
 	isReplies = false,
 	isLikes = false,
 	parentId = "",
-}: GetTweetsActionProps): Promise<number | undefined> {
+}: GetTweetsActionProps): Promise<GetTotalTweetsActionType> {
 	try {
 		if (!userId) throw new Error("userId required");
 
@@ -220,11 +259,20 @@ export async function getTotalTweetsAction({
 	}
 }
 
+/**
+ * Retrieves tweets based on a search query.
+ *
+ * @param {GetTweetsBySearchActionProps} param - The parameter object.
+ * @param {number} param.size - The number of tweets to retrieve (default: 30).
+ * @param {number} param.page - The page of tweets to retrieve (default: 0).
+ * @param {string} param.searchQuery - The search query to filter tweets by (default: "").
+ * @return {Promise<GetTweetsActionType>} A promise that resolves to an object containing the retrieved tweets and a flag indicating whether there is more data to fetch.
+ */
 export async function getTweetsBySearchAction({
 	size = 30,
 	page = 0,
 	searchQuery = "",
-}: GetTweetsBySearchActionProps): Promise<GetTweetsActionType | undefined> {
+}: GetTweetsBySearchActionProps): Promise<GetTweetsActionType> {
 	try {
 		const skip = size * page;
 
@@ -308,7 +356,7 @@ export async function getTweetsBySearchAction({
  */
 export async function deleteTweetAction(
 	id: string,
-	path: string,
+	path: string
 ): Promise<DeleteTweetActionType> {
 	try {
 		if (!id) throw new Error("id required");
@@ -363,6 +411,15 @@ export async function toggleLikeAction({
 	}
 }
 
+/**
+ * Toggles a bookmark for a user on a specific thread.
+ *
+ * @param {ToggleBookmarkActionProps} props - The properties for the toggle bookmark action.
+ * @param {string} props.userId - The ID of the user.
+ * @param {string} props.threadId - The ID of the thread.
+ * @param {string} props.path - The path for revalidation (optional).
+ * @return {Promise<ToggleBookmarkActionType>} - The result of the toggle bookmark action.
+ */
 export async function toggleBookmarkAction({
 	userId = "",
 	threadId = "",
@@ -394,7 +451,15 @@ export async function toggleBookmarkAction({
 	}
 }
 
-export async function getTotalBookmarksAction(userId: string) {
+/**
+ * Retrieves the total number of bookmarks for a given user.
+ *
+ * @param {string} userId - The ID of the user.
+ * @return {Promise<number>} - The total number of bookmarks.
+ */
+export async function getTotalBookmarksAction(
+	userId: string
+): Promise<GetTotalBookmarksActionType> {
 	try {
 		if (!userId) throw new Error("userId required");
 
@@ -421,7 +486,7 @@ export async function getTotalBookmarksAction(userId: string) {
  */
 export async function deleteBookmarksAction(
 	userId: string,
-	path: string,
+	path: string
 ): Promise<DeleteBookmarksAction> {
 	try {
 		if (!userId) throw new Error("userId required");
