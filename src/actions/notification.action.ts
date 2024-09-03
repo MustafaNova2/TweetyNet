@@ -33,14 +33,14 @@ export const followUserNotificationAction = async ({
 	parentIdUser,
 	sourceId,
 	path,
-}: FollowUserNotificationActionProps) => {
+}: FollowUserNotificationActionProps): Promise<FollowUserNotificationActionType> => {
 	try {
 		if (!userId) throw new Error("userId required");
 		if (!parentIdUser) throw new Error("parentIdUser required");
 		if (!sourceId) throw new Error("sourceId required");
 		if (!path) throw new Error("path required");
 
-		await prisma.notification.create({
+		return await prisma.notification.create({
 			data: {
 				userId,
 				parentIdUser,
@@ -71,14 +71,14 @@ export const likePostNotificationAction = async ({
 	sourceId,
 	parentIdPost,
 	path,
-}: LikePostNotificationActionProps) => {
+}: LikePostNotificationActionProps): Promise<LikePostNotificationActionType> => {
 	try {
 		if (!userId) throw new Error("userId required");
 		if (!sourceId) throw new Error("sourceId required");
 		if (!parentIdPost) throw new Error("parentIdPost required");
 		if (!path) throw new Error("path required");
 
-		await prisma.notification.create({
+		return await prisma.notification.create({
 			data: {
 				userId,
 				sourceId,
@@ -109,14 +109,14 @@ export const commentPostNotificationAction = async ({
 	sourceId,
 	parentIdPost,
 	path,
-}: CommentPostNotificationActionProps) => {
+}: CommentPostNotificationActionProps): Promise<CommentPostNotificationActionType> => {
 	try {
 		if (!userId) throw new Error("userId required");
 		if (!sourceId) throw new Error("sourceId required");
 		if (!parentIdPost) throw new Error("parentIdPost required");
 		if (!path) throw new Error("path required");
 
-		await prisma.notification.create({
+		return await prisma.notification.create({
 			data: {
 				userId,
 				sourceId,
@@ -154,7 +154,7 @@ export const replyCommentPostNotificationAction = async ({
 		if (!parentIdPost) throw new Error("parentIdPost required");
 		if (!path) throw new Error("path required");
 
-		await prisma.notification.create({
+		return await prisma.notification.create({
 			data: {
 				userId,
 				sourceId,
@@ -170,6 +170,15 @@ export const replyCommentPostNotificationAction = async ({
 	}
 };
 
+/**
+ * Retrieves notifications for a specific user.
+ *
+ * @param {GetNotificationsActionProps} props - The parameters for retrieving notifications.
+ * @param {string} props.userId - The ID of the user.
+ * @param {number} props.size - The number of notifications to retrieve per page (default is 30).
+ * @param {number} props.page - The page number to retrieve (default is 0).
+ * @return {Promise<GetNotificationsActionType>} - The notifications for the user.
+ */
 export const getNotificationsAction = async ({
 	userId,
 	size = 30,
@@ -219,9 +228,15 @@ export const getNotificationsAction = async ({
 	}
 };
 
+/**
+ * Retrieves the total number of unread notifications for a given user.
+ *
+ * @param {string} userId - The ID of the user.
+ * @return {Promise<GetTotalNotificationsActionType>} - The total number of unread notifications for the user.
+ */
 export const getTotalNotificationsAction = async (
 	userId: string
-): Promise<number | undefined> => {
+): Promise<GetTotalNotificationsActionType> => {
 	try {
 		return await prisma.notification.count({
 			where: {
@@ -234,10 +249,17 @@ export const getTotalNotificationsAction = async (
 	}
 };
 
+/**
+ * Marks a notification as read.
+ *
+ * @param {string} notificationId - The ID of the notification.
+ * @param {string} path - The path to revalidate.
+ * @return {Promise<void>} - A promise that resolves when the notification is marked as read.
+ */
 export const markAsReadNotification = async (
 	notificationId: string,
 	path: string
-) => {
+): Promise<void> => {
 	try {
 		if (!notificationId) throw new Error("notificationId required");
 		if (!path) throw new Error("path required");
@@ -265,7 +287,7 @@ export const markAsReadNotification = async (
 export const markAllNotificationsAsReadAction = async (
 	userId: string,
 	path: string
-) => {
+): Promise<void> => {
 	try {
 		if (!userId) throw new Error("userId required");
 		if (!path) throw new Error("path required");
@@ -293,7 +315,7 @@ export const markAllNotificationsAsReadAction = async (
 export const deleteNotificationAction = async (
 	notificationId: string,
 	path: string
-) => {
+): Promise<void> => {
 	try {
 		if (!notificationId) throw new Error("notificationId required");
 
