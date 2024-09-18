@@ -35,65 +35,7 @@ const Share = ({
 	path,
 	isDetailTweet,
 }: Props) => {
-  const [isPending, startTransition] = useTransition()
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        className="!outline-none p-2 text-gray-200 transition-all hover:text-blue hover:bg-blue/10 rounded-full"
-      >
-        <ShareIcon className="h-4 w-4" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent side="bottom" align="end">
-        <DropdownMenuItem
-          className="text-blue"
-          onClick={e => {
-            e.stopPropagation();
-            copyLinkTweet({
-              toast,
-              username,
-              tweetId
-            });
-          }}
-        >
-          <LinkIcon size="20" />
-          Copy Link
-        </DropdownMenuItem>
-        {!isDetailTweet && (
-          <DropdownMenuItem
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleBookmarkTweet({
-                isPending,
-                startTransition,
-                toast,
-                path,
-                bookmark,
-                userId,
-                threadId: tweetId,
-              })
-            }}
-            disabled={isPending}
-            className={cn(isPending && "opacity-50 cursor-not-allowed")}
-          >
-            {bookmark ? (
-              <>
-                <BookmarkMinus size="20" />
-                Delete From Bookmarks
-              </>
-            ) : (
-              <>
-                <BookmarkPlus size="20" />
-                Bookmark
-              </>
-            )}
-
-          </DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
+	const [isPending, startTransition] = useTransition();
 
 	return (
 		<DropdownMenu>
@@ -112,7 +54,7 @@ const Share = ({
 						});
 					}}
 				>
-					<LinkIcon className="w-4 h-4" />
+					<LinkIcon size="20" />
 					Copy Link
 				</DropdownMenuItem>
 				{!isDetailTweet && (
@@ -134,12 +76,12 @@ const Share = ({
 					>
 						{bookmark ? (
 							<>
-								<BookmarkMinus className="w-4 h-4" />
+								<BookmarkMinus size="20" />
 								Delete From Bookmarks
 							</>
 						) : (
 							<>
-								<BookmarkPlus className="w-4 h-4" />
+								<BookmarkPlus size="20" />
 								Bookmark
 							</>
 						)}

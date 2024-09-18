@@ -1,10 +1,10 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { zodResolver } from "@hookform/resolvers/zod"
-import * as z from "zod"
-import { useForm } from 'react-hook-form'
-import { tweetSchema } from '@/validations/tweet.validation'
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { useForm } from "react-hook-form";
+import { tweetSchema } from "@/validations/tweet.validation";
 import { useTweetModal } from "@/hooks/useTweetModal";
 import { useReplyTweet } from "@/hooks/useReplyTweet";
 import { ChangeEvent, useState, useRef, useEffect } from "react";
@@ -28,7 +28,10 @@ import Reply from "./Reply";
 import { uploadFile } from "@/lib/cloudinary";
 import toast from "react-hot-toast";
 import { createTweetAction } from "@/actions/tweet.action";
-import { commentPostNotificationAction, replyCommentPostNotificationAction } from "@/actions/notification.action";
+import {
+	commentPostNotificationAction,
+	replyCommentPostNotificationAction,
+} from "@/actions/notification.action";
 
 interface Props {
 	isModal?: boolean;
@@ -47,14 +50,14 @@ const CreateTweetForm = ({
 	isMobile,
 	isReply,
 }: Props) => {
-    const onCloseModal = useTweetModal(state => state.onClose);
-    const { dataTweet, setDataTweet } = useReplyTweet();
-    const path = usePathname();
+	const onCloseModal = useTweetModal((state) => state.onClose);
+	const { dataTweet, setDataTweet } = useReplyTweet();
+	const path = usePathname();
 
-    const [isLoading, setIsLoading] = useState(false);
-    const [file, setFile] = useState<File>();
-    const [previewImage, setPreviewImage] = useState("");
-    const textarea = useRef<HTMLTextAreaElement | null>(null);
+	const [isLoading, setIsLoading] = useState(false);
+	const [file, setFile] = useState<File>();
+	const [previewImage, setPreviewImage] = useState("");
+	const textarea = useRef<HTMLTextAreaElement | null>(null);
 
 	const form = useForm<z.infer<typeof tweetSchema>>({
 		resolver: zodResolver(tweetSchema),
@@ -66,6 +69,10 @@ const CreateTweetForm = ({
 		},
 	});
 
+	/**
+	 * @onChangeImage
+	 * create previewImage when user try upload file image
+	 */
 	const onChangeImage = (event: ChangeEvent<HTMLInputElement>) => {
 		const files = event.target.files ?? [];
 		if (!files.length) return;
@@ -81,66 +88,65 @@ const CreateTweetForm = ({
 		setPreviewImage(previewPhoto);
 	};
 
-    /**
-     * Submits the form with the provided values.
-     *
-     * @param {z.infer<typeof tweetSchema>} values - The values to be submitted.
-     * @return {Promise<void>} A promise that resolves when the form is submitted.
-     */
-    async function onSubmit(values: z.infer<typeof tweetSchema>) {
-        try {
-            setIsLoading(true);
+	/**
+	 * Submits the form with the provided values.
+	 *
+	 * @param {z.infer<typeof tweetSchema>} values - The values to be submitted.
+	 * @return {Promise<void>} A promise that resolves when the form is submitted.
+	 */
+	async function onSubmit(values: z.infer<typeof tweetSchema>) {
+		try {
+			setIsLoading(true);
 
-            if (previewImage) {
-                const imageUrl = await uploadFile(file!);
-                values.imageUrl = imageUrl
-            }
+			if (previewImage) {
+				const imageUrl = await uploadFile(file!);
+				values.imageUrl = imageUrl;
+			}
 
-            await createTweetAction({...values, path})
+			await createTweetAction({ ...values, path });
 
-            if (dataTweet && dataTweet.user.id !== userId) {
-                const dataNotification = {
-                    userId: dataTweet.user.id,
-                    sourceId: userId,
-                    parentIdPost: dataTweet.id,
-                    path,
-                }
+			if (dataTweet && dataTweet.user.id !== userId) {
+				const dataNotification = {
+					userId: dataTweet.user.id,
+					sourceId: userId,
+					parentIdPost: dataTweet.id,
+					path,
+				};
 
-                const notificationType =
-                    dataTweet.isParentIdExist
-                        ? replyCommentPostNotificationAction
-                        : commentPostNotificationAction;
+				const notificationType = dataTweet.isParentIdExist
+					? replyCommentPostNotificationAction
+					: commentPostNotificationAction;
 
-                await notificationType(dataNotification);
-            }
+				await notificationType(dataNotification);
+			}
 
-            if (isMobile && isReply) {
-                window.location.href = `/${dataTweet?.user?.username}/status/${dataTweet?.id}`;
-            } else if (isMobile) {
-                window.location.href = "/home";
-            }
-        } catch (error) {
-            console.info("[ERROR_CREATE_TWEET_FORM]", error)
-        } finally {
-            setIsLoading(false);
+			if (isMobile && isReply) {
+				window.location.href = `/${dataTweet?.user?.username}/status/${dataTweet?.id}`;
+			} else if (isMobile) {
+				window.location.href = "/home";
+			}
+		} catch (error) {
+			console.info("[ERROR_CREATE_TWEET_FORM]", error);
+		} finally {
+			setIsLoading(false);
 
-            // RESET
-            setDataTweet(null);
-            onCloseModal();
-            form.reset();
-            setPreviewImage("");
-        }
-    }
+			// RESET
+			setDataTweet(null);
+			onCloseModal();
+			form.reset();
+			setPreviewImage("");
+		}
+	}
 
-    /**
-     * @AutoResize
-     * works on textarea
-     */
-    useEffect(() => {
-        const { current } = textarea
-        if (!current) return;
-        current.addEventListener('input', autoResize);
-        autoResize()
+	/**
+	 * @AutoResize
+	 * works on textarea
+	 */
+	useEffect(() => {
+		const { current } = textarea;
+		if (!current) return;
+		current.addEventListener("input", autoResize);
+		autoResize();
 
 		return () => {
 			current.removeEventListener("input", autoResize);
@@ -154,11 +160,17 @@ const CreateTweetForm = ({
 		current.style.height = current.scrollHeight + "px";
 	};
 
+	/**
+	 * @ShowTextSubmitButton
+	 */
 	const showTextSubmitButton = () => {
 		if (!dataTweet) return "Post";
 		if (isReply) return "Reply";
 	};
 
+	/**
+	 * @ShowTextPlaceholder
+	 */
 	const showTextPlaceholder = () => {
 		if (!dataTweet) return "What is happening?";
 		if (isReply) return "Post your reply";
@@ -173,14 +185,27 @@ const CreateTweetForm = ({
 					!isModal && "px-3 py-4",
 				)}
 			>
+				{/**
+				 * @Topbar
+				 * for the previous button and submit button
+				 */}
 				<Topbar
 					isMobile={isMobile!}
 					title={showTextSubmitButton()!}
 					isLoading={isLoading}
 				/>
 
+				{/**
+				 * @Reply
+				 * displays which tweet will be replied to
+				 */}
 				<Reply isReply={isReply!} dataTweet={dataTweet!} />
 
+				{/**
+				 * @UserProfile
+				 * @Textarea
+				 * @PreviewImage
+				 */}
 				<section className="flex items-start justify-start gap-x-5 w-full">
 					<Image
 						src={imageUrl}
@@ -216,8 +241,15 @@ const CreateTweetForm = ({
 					</section>
 				</section>
 
+				{/**
+				 * @Divider
+				 */}
 				<div className="h-[1px] w-full bg-gray-300" />
 
+				{/**
+				 * @ChoosingFile
+				 * @SubmitButton
+				 */}
 				<section className="flex items-center justify-between">
 					<div>
 						<Label

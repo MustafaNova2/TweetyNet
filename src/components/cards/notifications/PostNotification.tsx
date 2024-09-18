@@ -12,34 +12,25 @@ import Menu from "./Menu";
 import { usePrevious } from "@/hooks/usePrevious";
 
 interface Props {
-  dataNotification: DataNotification;
-  currentUsername: string;
+	dataNotification: DataNotification;
+	currentUsername: string;
 }
 
 const PostNotification = ({ dataNotification, currentUsername }: Props) => {
-  const [isMounted, setIsMounted] = useState(false);
-  const [isPending, startTransition] = useTransition();
-  const { addToNavigationHistory } = usePrevious();
+	const [isMounted, setIsMounted] = useState(false);
+	const [isPending, startTransition] = useTransition();
+	const { addToNavigationHistory } = usePrevious();
 
 	const router = useRouter();
 	const path = usePathname();
 	const menuFeed = useRef<HTMLDivElement | null>(null);
 
-  const handleNavigation = (e: MouseEvent<HTMLDivElement, globalThis.MouseEvent>) => {
-    e.stopPropagation()
+	const handleNavigation = (
+		e: MouseEvent<HTMLDivElement, globalThis.MouseEvent>,
+	) => {
+		e.stopPropagation();
 
-    if (isPending) return;
-
-    startTransition(() => {
-      if (!dataNotification.isRead) {
-        markAsReadNotification(dataNotification.id, path);
-      }
-
-      const targetPath = `/${currentUsername}/status/${dataNotification.post?.id}`;
-      router.push(targetPath);
-      addToNavigationHistory(getCurrentPath());
-    })
-  }
+		if (isPending) return;
 
 		startTransition(() => {
 			if (!dataNotification.isRead) {
@@ -52,22 +43,41 @@ const PostNotification = ({ dataNotification, currentUsername }: Props) => {
 		});
 	};
 
-  const showActivityImage = (activityType: string) => {
-    const options: any = {
-      "Reply": <Image src="/assets/reply-notification-icon.png" alt="Reply Icon" width={20} height={20} />,
-      "Comment": <Image src="/assets/comment-notification-icon.png" alt="Comment Icon" width={20} height={20} />,
-      "Like": <Image src="/assets/heart-fill-icon.png" alt="Heart Fill Icon" width={20} height={20} />,
-    }
+	const redirectToSourceId = (
+		e: MouseEvent<HTMLDivElement, globalThis.MouseEvent>,
+	) => {
+		e.stopPropagation();
 
 		router.push(`/${dataNotification.sourceUser?.username}`);
 	};
 
-  const showActivityText = (activityType: string) => {
-    const options: any = {
-      "Reply": "replied your Comment",
-      "Comment": "commented on your Tweet",
-      "Like": "liked your Tweet",
-    }
+	const showActivityImage = (activityType: string) => {
+		const options: any = {
+			Reply: (
+				<Image
+					src="/assets/reply-notification-icon.png"
+					alt="Reply Icon"
+					width={20}
+					height={20}
+				/>
+			),
+			Comment: (
+				<Image
+					src="/assets/comment-notification-icon.png"
+					alt="Comment Icon"
+					width={20}
+					height={20}
+				/>
+			),
+			Like: (
+				<Image
+					src="/assets/heart-fill-icon.png"
+					alt="Heart Fill Icon"
+					width={20}
+					height={20}
+				/>
+			),
+		};
 
 		return options[activityType];
 	};
@@ -82,23 +92,9 @@ const PostNotification = ({ dataNotification, currentUsername }: Props) => {
 		return options[activityType];
 	};
 
-  return (
-    <div
-      onClick={(e) => handleNavigation(e)}
-      className={cn("notifications__component", isPending && 'notifications__component-disabled')}
-    >
-      <div className="flex justify-center items-center w-[40px] h-[40px]">
-        {showActivityImage(dataNotification.activityType ?? "")}
-      </div>
-      <div className="notifications__component-body">
-        <div className="flex flex-col space-y-2 flex-1">
-          <Image
-            src={dataNotification.sourceUser?.imageUrl ?? "/assets/small-x-logo.svg"}
-            alt={dataNotification.sourceUser?.username ?? "Logo Twitter"}
-            width={40}
-            height={40}
-            className="object-cover rounded-full w-[40px] h-[40px]"
-          />
+	useEffect(() => {
+		setIsMounted(true);
+	}, []);
 
 	if (!isMounted) return null;
 
@@ -141,10 +137,10 @@ const PostNotification = ({ dataNotification, currentUsername }: Props) => {
 
 					<div className="flex flex-col space-y-2">
 						<p className="font-normal text-gray-200">
-							<TweetText content={renderText(
+							{renderText(
 								dataNotification.post?.text ??
-								"This post is no longer available",
-							)} />
+									"This post is no longer available",
+							)}
 						</p>
 						{dataNotification.post?.imageUrl && (
 							<Image

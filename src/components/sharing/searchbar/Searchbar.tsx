@@ -20,17 +20,17 @@ const Searchbar = ({ currentUser }: Props) => {
 	const [users, setUsers] = useState<User[]>([]);
 	const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
-    async function getAllOfUsers(searchQuery: string) {
-        const users = await getUsersAction({
-            searchQuery,
-            userId: currentUser.id,
-            isOnSearch: true
-        })
+	async function getAllOfUsers(searchQuery: string) {
+		const users = await getUsersAction({
+			searchQuery,
+			userId: currentUser.id,
+			isOnSearch: true,
+		});
 
-        if (!users?.data.length) return;
+		if (!users?.data.length) return;
 
-        setUsers(users.data)
-    }
+		setUsers(users.data);
+	}
 
 	useEffect(() => {
 		getAllOfUsers(debouncedSearchTerm);

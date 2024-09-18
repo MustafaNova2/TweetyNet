@@ -27,49 +27,48 @@ const Like = ({
 }: Props) => {
 	const [isPending, startTransition] = useTransition();
 
-  return (
-    <Button
-      variant="icon"
-      size="icon"
-      className={cn("flex items-center gap-x-1 transition-all group", liked ? "text-pink-600" : "text-gray-200 hover:text-pink-600")}
-      onClick={e => {
-        e.stopPropagation();
-        toggleLikeTweet({
-          isPending,
-          startTransition,
-          liked,
-          userId,
-          currentUserId,
-          threadId,
-          path
-        })
-      }}
-      disabled={isPending}
-    >
-      {liked
-        ? (
-          <div className="p-1 group-hover:bg-pink-600/20 rounded-full transition-all">
-            <div className="w-6 h-6">
-              <Image
-                src="/assets/heart-fill-icon.png"
-                alt="Heart Fill Icon"
-                width={20}
-                height={20}
-                className="h-6 w-6"
-              />
-            </div>
-          </div>
-        )
-        : (
-          <span className="p-2 group-hover:bg-pink-600/20 rounded-full transition-all">
-            <Heart className="w-4 h-4" />
-          </span>
-        )}
-      <b>
-        {totalLikes}
-      </b>
-    </Button>
-  )
-}
+	return (
+		<Button
+			variant="icon"
+			size="icon"
+			className={cn(
+				"flex items-center gap-x-1 transition-all group",
+				liked ? "text-pink-600" : "text-gray-200 hover:text-pink-600",
+			)}
+			onClick={(e) => {
+				e.stopPropagation();
+				toggleLikeTweet({
+					isPending,
+					startTransition,
+					liked,
+					userId,
+					currentUserId,
+					threadId,
+					path,
+				});
+			}}
+			disabled={isPending}
+		>
+			{liked ? (
+				<div className="p-1 group-hover:bg-pink-600/20 rounded-full transition-all">
+					<div className="w-6 h-6">
+						<Image
+							src="/assets/heart-fill-icon.png"
+							alt="Heart Fill Icon"
+							width={20}
+							height={20}
+							className="h-6 w-6"
+						/>
+					</div>
+				</div>
+			) : (
+				<span className="p-2 group-hover:bg-pink-600/20 rounded-full transition-all">
+					<Heart className="w-4 h-4" />
+				</span>
+			)}
+			<b>{totalLikes}</b>
+		</Button>
+	);
+};
 
 export default Like;
