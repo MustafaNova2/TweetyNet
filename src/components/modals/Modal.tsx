@@ -19,7 +19,7 @@ const Modal = ({ imageUrl, userId }: Props) => {
 
 	return (
 		<>
-			<CreateTweet userId={userId} imageUrl={imageUrl} />
+			<CreateTweetModal userId={userId} imageUrl={imageUrl} />
 		</>
 	);
 };
