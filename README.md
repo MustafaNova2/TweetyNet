@@ -69,3 +69,4 @@ npx prisma db push
 ```
 
 Last but not least. Have Fun!
+
